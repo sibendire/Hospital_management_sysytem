@@ -4,20 +4,23 @@ from django.db import models
 
 
 class Notification(models.Model):
-
-    title = models.CharField(
-        max_length=200
-    )
+    title = models.CharField(max_length=200)
 
     message = models.TextField()
 
-    notification_type = models.CharField(
-        max_length=100
-    )
+    notification_type = models.CharField(max_length=100)
 
+    # Module that generated the notification.
     source_module = models.CharField(
         max_length=100,
         blank=True
+    )
+
+    # Department or module receiving the notification.
+    target_module = models.CharField(
+        max_length=100,
+        blank=True,
+        db_index=True
     )
 
     reference_id = models.PositiveIntegerField(
@@ -38,9 +41,7 @@ class Notification(models.Model):
         related_name="sent_hms_notifications"
     )
 
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -50,7 +51,6 @@ class Notification(models.Model):
 
 
 class NotificationRecipient(models.Model):
-
     notification = models.ForeignKey(
         Notification,
         on_delete=models.CASCADE,
@@ -63,21 +63,16 @@ class NotificationRecipient(models.Model):
         related_name="hms_notifications"
     )
 
-    is_read = models.BooleanField(
-        default=False
-    )
+    is_read = models.BooleanField(default=False)
 
     read_at = models.DateTimeField(
         null=True,
         blank=True
     )
 
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-
         ordering = ["-created_at"]
 
         constraints = [
@@ -89,16 +84,11 @@ class NotificationRecipient(models.Model):
 
         indexes = [
             models.Index(
-                fields=[
-                    "recipient",
-                    "is_read",
-                    "-created_at"
-                ]
+                fields=["recipient", "is_read", "-created_at"]
             )
         ]
 
     def __str__(self):
-
         return (
             f"{self.notification.title} - "
             f"{self.recipient.username}"

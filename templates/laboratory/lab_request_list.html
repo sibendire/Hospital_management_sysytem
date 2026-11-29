@@ -15,467 +15,1468 @@
     <title>
         Laboratory Requests | MediCare HMS
     </title>
+<style>
 
-    <style>
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Segoe UI", Arial, sans-serif;
-        }
-
-        body {
-            background: #f4f7fb;
-            color: #263238;
-        }
-
-        /* ================= SIDEBAR ================= */
-
-        .sidebar {
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: 250px;
-            height: 100vh;
-            background: #123c69;
-            color: white;
-            padding: 24px 16px;
-            overflow-y: auto;
-        }
-
-        .logo {
-            text-align: center;
-            margin-bottom: 32px;
-        }
-
-        .logo-icon {
-            font-size: 40px;
-            margin-bottom: 7px;
-        }
-
-        .logo h2 {
-            font-size: 20px;
-        }
-
-        .logo p {
-            font-size: 11px;
-            color: #c9d8e8;
-            margin-top: 5px;
-        }
-
-        .menu-title {
-            font-size: 10px;
-            text-transform: uppercase;
-            color: #9fb8d0;
-            margin: 20px 12px 8px;
-            letter-spacing: 1px;
-        }
-
-        .sidebar a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 13px;
-            margin-bottom: 5px;
-            color: #eaf2f8;
-            text-decoration: none;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: .2s;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: #1e5a91;
-            color: white;
-        }
-
-        .icon {
-            width: 24px;
-            text-align: center;
-            font-size: 17px;
-        }
-
-        /* ================= MAIN ================= */
-
-        .main {
-            margin-left: 250px;
-            padding: 25px 30px;
-        }
-
-        /* ================= TOPBAR ================= */
-
-        .topbar {
-            background: white;
-            min-height: 72px;
-            border-radius: 12px;
-            padding: 15px 22px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 2px 10px rgba(0,0,0,.06);
-            margin-bottom: 22px;
-        }
-
-        .page-title h1 {
-            font-size: 23px;
-            color: #123c69;
-        }
-
-        .page-title p {
-            color: #7a8793;
-            font-size: 13px;
-            margin-top: 4px;
-        }
-
-        .user-area {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .notification {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: #eef4f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .user-info {
-            text-align: right;
-        }
-
-        .user-info strong {
-            display: block;
-        }
-
-        .user-info small {
-            color: #8996a3;
-        }
-
-        /* ================= SUMMARY ================= */
-
-        .summary {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 17px;
-            margin-bottom: 22px;
-        }
-
-        .summary-card {
-            background: white;
-            border-radius: 12px;
-            padding: 18px;
-            box-shadow: 0 2px 10px rgba(0,0,0,.06);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .summary-card h4 {
-            font-size: 12px;
-            color: #77838e;
-            font-weight: 500;
-            margin-bottom: 7px;
-        }
-
-        .summary-card strong {
-            font-size: 25px;
-        }
-
-        .summary-icon {
-            width: 45px;
-            height: 45px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 20px;
-        }
-
-        .blue {
-            background: #e8f1fb;
-            color: #1769aa;
-        }
-
-        .orange {
-            background: #fff3df;
-            color: #d98200;
-        }
-
-        .green {
-            background: #e7f7ef;
-            color: #16834b;
-        }
-
-        /* ================= TOOLBAR ================= */
-
-        .toolbar {
-            background: white;
-            border-radius: 12px;
-            padding: 18px;
-            box-shadow: 0 2px 10px rgba(0,0,0,.06);
-            margin-bottom: 20px;
-        }
-
-        .toolbar-row {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .search-box {
-            flex: 1;
-            position: relative;
-        }
-
-        .search-box input {
-            width: 100%;
-            padding: 12px 14px 12px 40px;
-            border: 1px solid #dce3e9;
-            border-radius: 8px;
-            outline: none;
-            font-size: 13px;
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 14px;
-            top: 11px;
-        }
-
-        select {
-            padding: 11px 14px;
-            border: 1px solid #dce3e9;
-            border-radius: 8px;
-            background: white;
-            min-width: 160px;
-            outline: none;
-        }
-
-        .btn {
-            border: none;
-            padding: 11px 17px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .btn-primary {
-            background: #1769aa;
-            color: white;
-        }
-
-        .btn-light {
-            background: #eef4f9;
-            color: #1769aa;
-        }
-
-        /* ================= TABLE ================= */
-
-        .table-panel {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,.06);
-            overflow: hidden;
-        }
-
-        .table-header {
-            padding: 20px 22px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #edf0f3;
-        }
-
-        .table-header h2 {
-            font-size: 17px;
-        }
-
-        .table-header span {
-            color: #8996a3;
-            font-size: 12px;
-        }
-
-        .table-container {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th {
-            background: #f7f9fb;
-            color: #687681;
-            text-align: left;
-            font-size: 11px;
-            padding: 13px 14px;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 14px;
-            border-bottom: 1px solid #edf0f3;
-            font-size: 13px;
-            vertical-align: middle;
-        }
-
-        tbody tr:hover td {
-            background: #fafcfe;
-        }
-
-        .request-id {
-            color: #1769aa;
-            font-weight: 700;
-        }
-
-        .patient-name {
-            font-weight: 600;
-        }
-
-        .patient-number {
-            color: #8996a3;
-            font-size: 11px;
-            margin-top: 3px;
-        }
-
-        .test-name {
-            font-weight: 600;
-        }
-
-        .test-category {
-            color: #8996a3;
-            font-size: 11px;
-            margin-top: 3px;
-        }
-
-        .date {
-            white-space: nowrap;
-            color: #596773;
-        }
-
-        /* ================= BADGES ================= */
-
-        .badge {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .status-pending {
-            background: #eef1f4;
-            color: #65727d;
-        }
-
-        .status-collected {
-            background: #e8f1fb;
-            color: #1769aa;
-        }
-
-        .status-processing {
-            background: #fff3df;
-            color: #c87900;
-        }
-
-        .status-completed {
-            background: #e7f7ef;
-            color: #16834b;
-        }
-
-        /* ================= ACTIONS ================= */
-
-        .actions {
-            display: flex;
-            gap: 6px;
-        }
-
-        .action-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: 7px;
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            text-decoration: none;
-            background: #f0f4f8;
-            color: #1769aa;
-        }
-
-        .action-btn.result {
-            background: #e7f7ef;
-            color: #16834b;
-        }
-
-        /* ================= EMPTY ================= */
-
-        .empty {
-            text-align: center;
-            padding: 60px 20px;
-            color: #8996a3;
-        }
-
-        .empty-icon {
-            font-size: 45px;
-            margin-bottom: 12px;
-        }
-
-        .empty h3 {
-            color: #596773;
-            margin-bottom: 5px;
-        }
-
-        footer {
-            text-align: center;
-            padding: 25px;
-            color: #8996a3;
-            font-size: 12px;
-        }
-
-        /* ================= RESPONSIVE ================= */
-
-        @media (max-width: 900px) {
-
-            .summary {
-                grid-template-columns: 1fr;
-            }
-
-            .toolbar-row {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .sidebar {
-                width: 70px;
-            }
-
-            .sidebar span:not(.icon),
-            .logo h2,
-            .logo p,
-            .menu-title {
-                display: none;
-            }
-
-            .main {
-                margin-left: 70px;
-            }
-        }
-
-    </style>
+/* =========================================================
+   MEDICARE HMS - LABORATORY REQUESTS
+   Complete professional stylesheet
+========================================================= */
+
+/* =========================
+   1. GLOBAL RESET
+========================= */
+
+:root {
+    --primary: #1769aa;
+    --primary-dark: #123c69;
+    --primary-light: #eaf3fc;
+
+    --background: #f4f7fb;
+    --surface: #ffffff;
+
+    --text-primary: #26384a;
+    --text-secondary: #687b8e;
+    --text-muted: #94a3b2;
+
+    --border: #e5ebf2;
+
+    --success: #16834b;
+    --success-bg: #e7f7ef;
+
+    --warning: #c87900;
+    --warning-bg: #fff3df;
+
+    --danger: #d93645;
+    --danger-bg: #fff0f1;
+
+    --info: #1769aa;
+    --info-bg: #e8f1fb;
+
+    --sidebar-width: 250px;
+
+    --radius: 10px;
+
+    --shadow:
+        0 2px 10px rgba(15, 35, 60, 0.05);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+}
+
+
+/* =========================================================
+   2. SIDEBAR
+========================================================= */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 24px 16px;
+
+    background: var(--primary-dark);
+    color: #ffffff;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    z-index: 1000;
+
+    transition: width 0.25s ease;
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+}
+
+/* SIDEBAR BRAND */
+
+.sidebar .logo {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.sidebar .logo-icon {
+    font-size: 38px;
+    margin-bottom: 8px;
+}
+
+.sidebar .logo h2 {
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.sidebar .logo p {
+    color: #c9d8e8;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* SIDEBAR SECTION TITLES */
+
+.menu-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #9fb8d0;
+
+    margin: 20px 12px 9px;
+    letter-spacing: 1.1px;
+}
+
+/* SIDEBAR LINKS */
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 11px 13px;
+    margin-bottom: 5px;
+
+    color: #eaf2f8;
+    font-size: 13px;
+    font-weight: 500;
+
+    border-radius: 8px;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.10);
+    color: #ffffff;
+}
+
+.sidebar a.active {
+    background: #1e5a91;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.sidebar a.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 3px;
+    height: 28px;
+    background: #72b7f1;
+    border-radius: 0 4px 4px 0;
+}
+
+.sidebar a {
+    position: relative;
+}
+
+.sidebar .icon {
+    width: 24px;
+    min-width: 24px;
+    text-align: center;
+    font-size: 17px;
+}
+
+
+/* =========================================================
+   3. MAIN CONTENT
+========================================================= */
+
+.main {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+
+    padding: 24px 30px;
+
+    transition: margin-left 0.25s ease;
+}
+
+
+/* =========================================================
+   4. PROFESSIONAL HEADER
+========================================================= */
+
+.header {
+    width: 100%;
+    min-height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 22px;
+
+    padding: 12px 22px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    box-shadow: var(--shadow);
+
+    margin-bottom: 25px;
+
+    position: relative;
+    z-index: 100;
+
+    flex-wrap: nowrap;
+}
+
+/* HEADER LEFT */
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+/* MENU BUTTON */
+
+.menu-button {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: #ffffff;
+    color: #40566d;
+
+    font-size: 21px;
+
+    transition: all 0.2s ease;
+}
+
+.menu-button:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: #cbdff1;
+}
+
+/* HEADER BRAND */
+
+.header .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin: 0;
+    text-align: left;
+}
+
+.header .logo-icon {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0;
+
+    background: var(--primary-light);
+    color: var(--primary);
+
+    border-radius: 9px;
+
+    font-size: 21px;
+}
+
+.header .logo span {
+    color: var(--primary-dark);
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* HEADER SEARCH */
+
+.header-search {
+    flex: 1;
+    max-width: 430px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+
+    position: relative;
+}
+
+.header-search i {
+    position: absolute;
+    left: 14px;
+
+    color: var(--text-muted);
+    font-size: 15px;
+    pointer-events: none;
+}
+
+.header-search input {
+    width: 100%;
+    height: 100%;
+
+    padding: 0 15px 0 40px;
+
+    background: #f8fafc;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    outline: none;
+
+    color: var(--text-primary);
+    font-size: 13px;
+
+    transition: all 0.2s ease;
+}
+
+.header-search input::placeholder {
+    color: #9aa7b5;
+}
+
+.header-search input:focus {
+    background: #ffffff;
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 3px rgba(23, 105, 170, 0.09);
+}
+
+/* HEADER RIGHT */
+
+.header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    flex-shrink: 0;
+}
+
+/* HEADER ICON BUTTONS */
+
+.header-icon {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+
+    background: #ffffff;
+    color: #40566d;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    font-size: 18px;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.header-icon:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: #cbdff1;
+}
+
+.header-icon:focus-visible,
+.menu-button:focus-visible {
+    outline: 3px solid rgba(23, 105, 170, 0.2);
+    outline-offset: 2px;
+}
+
+/* NOTIFICATION CONTAINER */
+
+.notification-container {
+    position: relative;
+}
+
+/* NOTIFICATION COUNT */
+
+#notification-count {
+    display: none;
+
+    min-width: 19px;
+    min-height: 19px;
+
+    padding: 0 4px;
+
+    align-items: center;
+    justify-content: center;
+
+    position: absolute;
+    top: -6px;
+    right: -6px;
+
+    background: var(--danger);
+    color: #ffffff;
+
+    border: 2px solid #ffffff;
+    border-radius: 20px;
+
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* NOTIFICATION DROPDOWN */
+
+.notification-dropdown {
+    display: none;
+
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+
+    width: 360px;
+    max-width: calc(100vw - 30px);
+
+    max-height: 450px;
+    overflow-y: auto;
+
+    padding: 16px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    box-shadow:
+        0 12px 35px rgba(20, 40, 65, 0.14);
+
+    z-index: 1200;
+}
+
+.notification-dropdown.show {
+    display: block;
+}
+
+.notification-dropdown::-webkit-scrollbar {
+    width: 5px;
+}
+
+.notification-dropdown::-webkit-scrollbar-thumb {
+    background: #dce4ed;
+    border-radius: 10px;
+}
+
+/* NOTIFICATION DROPDOWN HEADER */
+
+.notification-dropdown h6 {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* NOTIFICATION ACTION */
+
+.notification-dropdown #mark-all-read {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 600;
+
+    background: transparent;
+    border: none;
+    padding: 4px;
+}
+
+.notification-dropdown #mark-all-read:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+/* NOTIFICATION LIST */
+
+#notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#notification-list > p {
+    padding: 18px 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* =========================================================
+   5. USER PROFILE
+========================================================= */
+
+.header .user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding-left: 16px;
+    margin-left: 3px;
+
+    border-left: 1px solid var(--border);
+
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.header .avatar {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: var(--primary-light);
+    color: var(--primary);
+
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.header .user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    text-align: left;
+}
+
+.header .user-info strong {
+    display: block;
+
+    color: var(--text-primary);
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.header .user-info small {
+    display: block;
+
+    color: var(--text-muted);
+
+    font-size: 11px;
+}
+
+.header .user > i {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   6. SUMMARY CARDS
+========================================================= */
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.summary-card {
+    min-height: 105px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 20px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    box-shadow: var(--shadow);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 5px 16px rgba(15, 35, 60, 0.08);
+}
+
+.summary-card h4 {
+    color: var(--text-secondary);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    margin-bottom: 7px;
+}
+
+.summary-card strong {
+    display: block;
+
+    color: var(--text-primary);
+
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.summary-icon {
+    width: 46px;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.blue {
+    background: var(--info-bg);
+    color: var(--info);
+}
+
+.orange {
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+
+.green {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+
+/* =========================================================
+   7. SEARCH AND FILTER TOOLBAR
+========================================================= */
+
+.toolbar {
+    padding: 18px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    box-shadow: var(--shadow);
+
+    margin-bottom: 22px;
+}
+
+.toolbar form {
+    width: 100%;
+}
+
+.toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 180px;
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    height: 42px;
+
+    padding: 0 14px 0 40px;
+
+    background: #ffffff;
+
+    border: 1px solid #dce3e9;
+    border-radius: 8px;
+
+    outline: none;
+
+    color: var(--text-primary);
+    font-size: 13px;
+
+    transition: border-color 0.2s ease;
+}
+
+.search-box input:focus {
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 3px rgba(23, 105, 170, 0.08);
+}
+
+.search-box input::placeholder {
+    color: #9aa7b5;
+}
+
+.search-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+
+    transform: translateY(-50%);
+
+    color: var(--text-muted);
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.toolbar select {
+    height: 42px;
+
+    min-width: 160px;
+
+    padding: 0 35px 0 13px;
+
+    background: #ffffff;
+
+    border: 1px solid #dce3e9;
+    border-radius: 8px;
+
+    outline: none;
+
+    color: var(--text-primary);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.toolbar select:focus {
+    border-color: var(--primary);
+}
+
+
+/* =========================================================
+   8. BUTTONS
+========================================================= */
+
+.btn {
+    min-height: 40px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 9px 16px;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: #ffffff;
+}
+
+.btn-light {
+    background: #f0f5fa;
+    color: var(--primary);
+    border-color: #e3ebf3;
+}
+
+.btn-light:hover {
+    background: #e5eff8;
+    color: var(--primary-dark);
+}
+
+.btn:focus-visible {
+    outline: 3px solid rgba(23, 105, 170, 0.2);
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   9. LABORATORY REQUEST TABLE
+========================================================= */
+
+.table-panel {
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    box-shadow: var(--shadow);
+
+    overflow: hidden;
+}
+
+/* TABLE HEADER */
+
+.table-header {
+    min-height: 78px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 18px 22px;
+
+    border-bottom: 1px solid #edf0f3;
+}
+
+.table-header h2 {
+    color: var(--text-primary);
+
+    font-size: 16px;
+    font-weight: 700;
+
+    margin-bottom: 4px;
+}
+
+.table-header span {
+    display: block;
+
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* TABLE SCROLL */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 850px;
+
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+/* TABLE HEAD */
+
+thead th {
+    padding: 14px;
+
+    background: #f7f9fc;
+
+    color: #687b8e;
+
+    text-align: left;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+
+    white-space: nowrap;
+
+    border-bottom: 1px solid var(--border);
+}
+
+/* TABLE BODY */
+
+tbody td {
+    padding: 15px 14px;
+
+    color: #45586b;
+
+    font-size: 12px;
+
+    vertical-align: middle;
+
+    border-bottom: 1px solid #edf0f3;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover td {
+    background: #f8fbfe;
+}
+
+/* REQUEST NUMBER */
+
+.request-id {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 12px;
+}
+
+/* PATIENT */
+
+.patient-name {
+    color: var(--text-primary);
+    font-weight: 650;
+    font-size: 12px;
+}
+
+.patient-number {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+/* LAB TEST */
+
+.test-name {
+    color: var(--text-primary);
+    font-weight: 650;
+    font-size: 12px;
+}
+
+.test-category {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+/* DATE */
+
+.date {
+    color: #596b7d;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.date small {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   10. STATUS BADGES
+========================================================= */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #eef1f4;
+    color: #65727d;
+}
+
+.status-collected {
+    background: var(--info-bg);
+    color: var(--info);
+}
+
+.status-processing {
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+
+.status-completed {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+
+/* =========================================================
+   11. TABLE ACTION BUTTONS
+========================================================= */
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.action-btn {
+    width: 33px;
+    height: 33px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f0f4f8;
+    color: var(--primary);
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    font-size: 14px;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-color: #d5e5f5;
+}
+
+.action-btn.result {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.action-btn.result:hover {
+    background: #d6f1e2;
+}
+
+
+/* =========================================================
+   12. EMPTY STATE
+========================================================= */
+
+.empty {
+    padding: 60px 20px;
+
+    text-align: center;
+
+    color: var(--text-muted);
+}
+
+.empty-icon {
+    font-size: 42px;
+    margin-bottom: 13px;
+}
+
+.empty h3 {
+    color: var(--text-primary);
+
+    font-size: 16px;
+    font-weight: 700;
+
+    margin-bottom: 6px;
+}
+
+.empty p {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   13. FOOTER
+========================================================= */
+
+footer {
+    padding: 25px 15px;
+
+    color: var(--text-muted);
+
+    font-size: 11px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   14. NOTIFICATION DROPDOWN SUPPORT
+   These rules support the Bootstrap utility classes used
+   in your existing notification HTML.
+========================================================= */
+
+.notification-dropdown .d-flex {
+    display: flex;
+}
+
+.notification-dropdown .justify-content-between {
+    justify-content: space-between;
+}
+
+.notification-dropdown .align-items-center {
+    align-items: center;
+}
+
+.notification-dropdown .mb-3 {
+    margin-bottom: 16px;
+}
+
+.notification-dropdown .mb-0 {
+    margin-bottom: 0;
+}
+
+.notification-dropdown .text-muted {
+    color: var(--text-muted);
+}
+
+.notification-dropdown .text-center {
+    text-align: center;
+}
+
+.notification-dropdown .btn-link {
+    background: transparent;
+    border: none;
+    text-decoration: none;
+}
+
+.notification-dropdown .btn-sm {
+    font-size: 11px;
+    padding: 4px 7px;
+}
+
+
+/* =========================================================
+   15. RESPONSIVE - TABLETS
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .main {
+        padding: 20px;
+    }
+
+    .header {
+        gap: 14px;
+        padding: 12px 16px;
+    }
+
+    .header-search {
+        max-width: 300px;
+    }
+
+    .summary {
+        gap: 12px;
+    }
+
+    .summary-card {
+        padding: 16px;
+    }
+}
+
+
+/* =========================================================
+   16. RESPONSIVE - SMALL TABLETS
+========================================================= */
+
+@media (max-width: 900px) {
+
+    :root {
+        --sidebar-width: 70px;
+    }
+
+    .sidebar {
+        width: 70px;
+        padding: 22px 9px;
+    }
+
+    .sidebar .logo {
+        margin-bottom: 30px;
+    }
+
+    .sidebar .logo h2,
+    .sidebar .logo p,
+    .sidebar .menu-title,
+    .sidebar a span:not(.icon) {
+        display: none;
+    }
+
+    .sidebar .logo-icon {
+        font-size: 29px;
+    }
+
+    .sidebar a {
+        justify-content: center;
+        padding: 12px 5px;
+    }
+
+    .sidebar .icon {
+        width: auto;
+        font-size: 19px;
+    }
+
+    .main {
+        margin-left: 70px;
+        padding: 18px;
+    }
+
+    .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .toolbar-row {
+        flex-wrap: wrap;
+    }
+
+    .search-box {
+        flex-basis: 100%;
+    }
+
+    .header {
+        flex-wrap: wrap;
+    }
+
+    .header-search {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+    }
+}
+
+
+/* =========================================================
+   17. RESPONSIVE - MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .main {
+        padding: 12px;
+    }
+
+    .header {
+        min-height: auto;
+
+        padding: 12px;
+
+        gap: 12px;
+
+        border-radius: 10px;
+
+        margin-bottom: 18px;
+    }
+
+    .header-left {
+        gap: 9px;
+    }
+
+    .header .logo span {
+        font-size: 13px;
+    }
+
+    .header .logo-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 18px;
+    }
+
+    .menu-button,
+    .header-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .header-right {
+        gap: 7px;
+        margin-left: auto;
+    }
+
+    .header .user {
+        padding-left: 9px;
+        margin-left: 0;
+    }
+
+    .header .avatar {
+        width: 35px;
+        height: 35px;
+    }
+
+    .header .user-info,
+    .header .user > i {
+        display: none;
+    }
+
+    .header-search {
+        height: 39px;
+    }
+
+    .notification-dropdown {
+        position: fixed;
+
+        top: 75px;
+        right: 10px;
+        left: auto;
+
+        width: min(360px, calc(100vw - 20px));
+        max-height: calc(100vh - 100px);
+    }
+
+    .summary {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .summary-card {
+        min-height: 90px;
+        padding: 16px;
+    }
+
+    .summary-card strong {
+        font-size: 23px;
+    }
+
+    .toolbar {
+        padding: 14px;
+    }
+
+    .toolbar-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .toolbar select {
+        width: 100%;
+    }
+
+    .toolbar .btn {
+        width: 100%;
+    }
+
+    .table-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px;
+    }
+
+    .table-header .btn {
+        width: 100%;
+    }
+
+    .table-panel {
+        border-radius: 9px;
+    }
+
+    footer {
+        padding: 20px 10px;
+    }
+}
+
+
+/* =========================================================
+   18. EXTRA SMALL MOBILE
+========================================================= */
+
+@media (max-width: 380px) {
+
+    .header .logo span {
+        display: none;
+    }
+
+    .header {
+        gap: 8px;
+    }
+
+    .header-right {
+        gap: 5px;
+    }
+
+    .main {
+        padding: 9px;
+    }
+
+    .summary-card {
+        padding: 14px;
+    }
+}
+
+
+/* =========================================================
+   19. ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+</style
 
 </head>
 
@@ -553,27 +1554,130 @@
 
 <main class="main">
 
-    <!-- TOPBAR -->
+    
+<!-- =========================================================
+     HEADER
+========================================================= -->
 
-    <div class="topbar">
+<header class="header">
 
-        <div class="page-title">
+    <!-- HEADER LEFT -->
+    <div class="header-left">
 
-            <h1>
-                Laboratory Requests
-            </h1>
+        <button
+            class="menu-button"
+            onclick="toggleSidebar()"
+            type="button"
+            aria-label="Toggle sidebar">
 
-            <p>
-                Manage patient laboratory investigations
-            </p>
+            <i class="bi bi-list"></i>
+
+        </button>
+
+        <div class="logo">
+
+            <div class="logo-icon">
+                <i class="bi bi-hospital"></i>
+            </div>
+
+            <span>MediCare HMS</span>
 
         </div>
 
-        <div class="user-area">
+    </div>
 
-            <div class="notification">
-                🔔
+
+    <!-- HEADER SEARCH -->
+    <div class="header-search">
+
+        <i class="bi bi-search"></i>
+
+        <input
+            type="text"
+            placeholder="Search patients, records..."
+            aria-label="Search patients and records">
+
+    </div>
+
+
+    
+<!-- HEADER RIGHT -->
+<div class="header-right">
+
+    <!-- NOTIFICATION DROPDOWN -->
+    <div class="dropdown notification-container">
+
+        <button
+            id="notification-toggle"
+            class="header-icon position-relative"
+            type="button"
+            aria-expanded="false"
+            aria-label="Notifications">
+
+            <i class="bi bi-bell"></i>
+
+            <span
+                id="notification-count"
+                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                aria-live="polite"
+                aria-label="0 unread notifications">
+                0
+            </span>
+
+        </button>
+
+        <!-- NOTIFICATION MENU -->
+        <div
+            id="notification-dropdown"
+            class="dropdown-menu dropdown-menu-end p-3 shadow notification-dropdown"
+            style="width: 350px; max-height: 450px; overflow-y: auto;">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h6 class="mb-0">Notifications</h6>
+
+                <button
+                    type="button"
+                    class="btn btn-sm btn-link"
+                    id="mark-all-read">
+                    Mark all as read
+                </button>
+
             </div>
+
+            <!-- NOTIFICATION LIST -->
+            <div id="notification-list">
+                <p class="text-muted text-center mb-0">
+                    Loading notifications...
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- HELP BUTTON -->
+    <button
+        class="header-icon"
+        type="button"
+        aria-label="Help">
+        <i class="bi bi-question-circle"></i>
+    </button>
+
+</div>
+
+        <!-- =============================================
+             LOGGED-IN USER
+        ============================================== -->
+
+        <div class="user">
+
+            <div class="avatar">
+
+                {{ request.user.username|first|upper }}
+
+            </div>
+
 
             <div class="user-info">
 
@@ -582,14 +1686,19 @@
                 </strong>
 
                 <small>
-                    Laboratory Staff
+                    Healthcare Provider
                 </small>
 
             </div>
 
+
+            <i class="bi bi-chevron-down"></i>
+
         </div>
 
     </div>
+
+</header>
 
 
     <!-- ===================================================== -->
@@ -1070,6 +2179,19 @@
 
 </main>
 
+<!-- Bootstrap Icons -->
+<link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+>
+
+<!-- Bootstrap JavaScript -->
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<!-- MediCare HMS Live Notifications -->
+<script src="{% static 'js/notifications.js' %}" defer></script>
 </body>
 
 </html>

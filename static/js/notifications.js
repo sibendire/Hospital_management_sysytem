@@ -1,49 +1,32 @@
 
 /*
  * =========================================================
- * MediCare HMS - Centralized Live Notifications
+ * MediCare HMS - Department-Aware Live Notifications
  * =========================================================
  *
- * HTTP ENDPOINTS:
- * GET  /notifications/
+ * HTTP:
+ * GET  /notifications/?module=LABORATORY
  * POST /notifications/mark-read/<id>/
- * POST /notifications/mark-all-read/
+ * POST /notifications/mark-all-read/?module=LABORATORY
  *
  * WEBSOCKET:
  * WS   /ws/notifications/
  *
- * EXPECTED GET RESPONSE:
- * {
- *     "notifications": [],
- *     "unread_count": 0
- * }
+ * Department is configured using:
+ * <body data-notification-module="LABORATORY">
  *
- * SUPPORTED WEBSOCKET PAYLOADS:
- * {
- *     "id": 1,
- *     "title": "New Laboratory Request",
- *     "message": "A new laboratory request is available.",
- *     "notification_type": "LAB_REQUEST",
- *     "url": "/laboratory/"
- * }
+ * Supported modules:
+ * LABORATORY, PHARMACY, BILLING, WARDS, CONSULTATIONS
  *
- * OR:
- * {
- *     "notification": {
- *         "id": 1,
- *         "title": "New Laboratory Request",
- *         "message": "A new laboratory request is available."
- *     }
- * }
+ * An empty module preserves the original all-notifications
+ * behaviour.
  * =========================================================
  */
 
 (() => {
     "use strict";
 
-    /* =====================================================
-       CONFIGURATION
-       ===================================================== */
+    const scriptElement = document.currentScript;
 
     const CONFIG = {
         listUrl: "/notifications/",
@@ -57,47 +40,30 @@
 
         reconnectBaseMs: 1000,
         reconnectMaxMs: 30000,
-
         reconnectJitterMs: 500,
 
         refreshIntervalMs: 60000,
-
         maxNotifications: 100
     };
 
-
-    /* =====================================================
-       APPLICATION STATE
-       ===================================================== */
-
     const state = {
         socket: null,
-
         reconnectTimer: null,
-
         refreshTimer: null,
 
         reconnectAttempt: 0,
-
         unreadCount: 0,
 
         notifications: new Map(),
 
         loading: false,
-
         connected: false,
-
         initialized: false,
-
         destroyed: false,
+        markingAllRead: false,
 
-        markingAllRead: false
+        targetModule: ""
     };
-
-
-    /* =====================================================
-       HTML ELEMENTS
-       ===================================================== */
 
     const elements = {
         toggle: null,
@@ -107,13 +73,11 @@
         markAll: null
     };
 
-
-    /* =====================================================
-       INITIALIZATION
-       ===================================================== */
-
     document.addEventListener("DOMContentLoaded", init);
 
+    // -----------------------------------------------------
+    // INITIALIZATION
+    // -----------------------------------------------------
 
     function init() {
 
@@ -138,7 +102,6 @@
         elements.markAll =
             document.getElementById("mark-all-read");
 
-
         if (!elements.badge || !elements.list) {
 
             console.warn(
@@ -148,48 +111,87 @@
             return;
         }
 
+        state.targetModule = getTargetModule();
 
         setupDropdown();
-
         setupMarkAllButton();
 
         updateBadge();
 
+        loadNotifications().finally(() => {
 
-        // Load existing notifications first.
-        // Connect to WebSocket after loading.
+            if (state.destroyed) {
+                return;
+            }
 
-        loadNotifications()
-            .finally(() => {
-
-                connectWebSocket();
-
-                startPeriodicRefresh();
-
-            });
-
-
-        // Reconnect and refresh when the browser tab becomes visible.
+            connectWebSocket();
+            startPeriodicRefresh();
+        });
 
         document.addEventListener(
             "visibilitychange",
             handleVisibilityChange
         );
 
-
-        // Clean up when the page is unloaded.
-
         window.addEventListener(
             "beforeunload",
             cleanup
         );
-
     }
 
+    function getTargetModule() {
 
-    /* =====================================================
-       DROPDOWN MANAGEMENT
-       ===================================================== */
+        const module =
+            document.body?.dataset.notificationModule ||
+            elements.list?.dataset.notificationModule ||
+            elements.toggle?.dataset.notificationModule ||
+            scriptElement?.dataset.notificationModule ||
+            "";
+
+        return String(module).trim().toUpperCase();
+    }
+
+    // -----------------------------------------------------
+    // URL BUILDERS
+    // -----------------------------------------------------
+
+    function getFeedUrl() {
+
+        const url = new URL(
+            CONFIG.listUrl,
+            window.location.origin
+        );
+
+        if (state.targetModule) {
+            url.searchParams.set(
+                "module",
+                state.targetModule
+            );
+        }
+
+        return `${url.pathname}${url.search}`;
+    }
+
+    function getMarkAllUrl() {
+
+        const url = new URL(
+            CONFIG.markAllReadUrl,
+            window.location.origin
+        );
+
+        if (state.targetModule) {
+            url.searchParams.set(
+                "module",
+                state.targetModule
+            );
+        }
+
+        return `${url.pathname}${url.search}`;
+    }
+
+    // -----------------------------------------------------
+    // DROPDOWN
+    // -----------------------------------------------------
 
     function setupDropdown() {
 
@@ -197,59 +199,37 @@
             return;
         }
 
+        elements.toggle.addEventListener("click", (event) => {
 
-        elements.toggle.addEventListener(
-            "click",
-            (event) => {
+            event.preventDefault();
+            event.stopPropagation();
 
-                event.preventDefault();
+            const isOpen =
+                elements.dropdown.classList.toggle("show");
 
-                event.stopPropagation();
+            elements.toggle.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+        });
 
-                const isOpen =
-                    elements.dropdown.classList.toggle("show");
+        document.addEventListener("click", (event) => {
 
-                elements.toggle.setAttribute(
-                    "aria-expanded",
-                    String(isOpen)
-                );
-
+            if (
+                !elements.dropdown.contains(event.target) &&
+                !elements.toggle.contains(event.target)
+            ) {
+                closeDropdown();
             }
-        );
+        });
 
+        document.addEventListener("keydown", (event) => {
 
-        document.addEventListener(
-            "click",
-            (event) => {
-
-                if (
-                    !elements.dropdown.contains(event.target) &&
-                    !elements.toggle.contains(event.target)
-                ) {
-
-                    closeDropdown();
-
-                }
-
+            if (event.key === "Escape") {
+                closeDropdown();
             }
-        );
-
-
-        document.addEventListener(
-            "keydown",
-            (event) => {
-
-                if (event.key === "Escape") {
-
-                    closeDropdown();
-
-                }
-
-            }
-        );
-
+        });
     }
-
 
     function closeDropdown() {
 
@@ -263,13 +243,11 @@
             "aria-expanded",
             "false"
         );
-
     }
 
-
-    /* =====================================================
-       CSRF TOKEN
-       ===================================================== */
+    // -----------------------------------------------------
+    // CSRF
+    // -----------------------------------------------------
 
     function getCookie(name) {
 
@@ -278,85 +256,59 @@
             .map((part) => part.trim())
             .find((part) => part.startsWith(`${name}=`));
 
-
         return cookie
             ? decodeURIComponent(
                 cookie.substring(name.length + 1)
             )
             : "";
-
     }
-
 
     function csrfToken() {
 
         return (
-
             getCookie("csrftoken") ||
-
             document.querySelector(
                 'input[name="csrfmiddlewaretoken"]'
             )?.value ||
-
             ""
-
         );
-
     }
 
-
-    /* =====================================================
-       HTTP REQUESTS
-       ===================================================== */
+    // -----------------------------------------------------
+    // HTTP REQUESTS
+    // -----------------------------------------------------
 
     async function requestJson(url, options = {}) {
 
         const method =
             (options.method || "GET").toUpperCase();
 
-
         const headers = {
-
             "X-Requested-With": "XMLHttpRequest",
-
             "Accept": "application/json",
-
             ...(options.headers || {})
-
         };
-
 
         if (method !== "GET" && method !== "HEAD") {
 
             const token = csrfToken();
 
             if (token) {
-
                 headers["X-CSRFToken"] = token;
-
             }
-
         }
 
-
         const response = await fetch(url, {
-
             credentials: "same-origin",
-
             ...options,
-
             method,
-
             headers
-
         });
-
 
         if (!response.ok) {
 
             let errorMessage =
                 `Request failed (${response.status})`;
-
 
             try {
 
@@ -368,30 +320,22 @@
                     errorMessage;
 
             } catch (_) {
-
-                // Keep the original HTTP error message.
-
+                // Retain the original HTTP error.
             }
 
-
             throw new Error(errorMessage);
-
         }
-
 
         if (response.status === 204) {
             return {};
         }
 
-
         return response.json();
-
     }
 
-
-    /* =====================================================
-       NORMALIZE NOTIFICATION
-       ===================================================== */
+    // -----------------------------------------------------
+    // NORMALIZE NOTIFICATION
+    // -----------------------------------------------------
 
     function normalizeNotification(raw) {
 
@@ -400,14 +344,10 @@
             raw.id === undefined ||
             raw.id === null
         ) {
-
             return null;
-
         }
 
-
         return {
-
             id: String(raw.id),
 
             title: raw.title || "Notification",
@@ -420,7 +360,10 @@
                 "",
 
             source_module:
-                raw.source_module || "",
+                String(raw.source_module || "").toUpperCase(),
+
+            target_module:
+                String(raw.target_module || "").toUpperCase(),
 
             reference_id:
                 raw.reference_id ?? null,
@@ -435,15 +378,25 @@
                 raw.is_read === true ||
                 raw.is_read === 1 ||
                 raw.is_read === "true"
-
         };
-
     }
 
+    function belongsToCurrentModule(notification) {
 
-    /* =====================================================
-       LOAD NOTIFICATIONS
-       ===================================================== */
+        if (!state.targetModule) {
+            return true;
+        }
+
+        // Do not display unassigned or incorrectly routed
+        // notifications on a department-specific dashboard.
+        return (
+            notification.target_module === state.targetModule
+        );
+    }
+
+    // -----------------------------------------------------
+    // LOAD NOTIFICATIONS
+    // -----------------------------------------------------
 
     async function loadNotifications() {
 
@@ -451,110 +404,82 @@
             return;
         }
 
-
         state.loading = true;
-
 
         try {
 
-            const data =
-                await requestJson(CONFIG.listUrl);
+            const data = await requestJson(getFeedUrl());
 
+            const items = Array.isArray(data.notifications)
+                ? data.notifications
+                : [];
 
-            const items =
-                Array.isArray(data.notifications)
-                    ? data.notifications
-                    : [];
-
-
-            // Preserve notifications received over WebSocket
-            // while the HTTP request was in progress.
-
-            const liveNotifications = new Map(
-                state.notifications
-            );
-
+            const liveNotifications =
+                new Map(state.notifications);
 
             const refreshedNotifications = new Map();
-
 
             items.forEach((raw) => {
 
                 const notification =
                     normalizeNotification(raw);
 
-                if (!notification) {
+                if (
+                    !notification ||
+                    !belongsToCurrentModule(notification)
+                ) {
                     return;
                 }
-
-
-                // Preserve newer local read state when possible.
 
                 const existing =
                     liveNotifications.get(notification.id);
 
-
+                // Preserve a successful local read operation.
                 if (existing && existing.is_read) {
-
                     notification.is_read = true;
-
                 }
-
 
                 refreshedNotifications.set(
                     notification.id,
                     notification
                 );
-
             });
 
+            // Preserve notifications received while the
+            // HTTP request was in progress.
+            liveNotifications.forEach((notification, id) => {
 
-            // Add notifications received during the request
-            // that were not included in the HTTP response.
-
-            liveNotifications.forEach(
-                (notification, id) => {
-
-                    if (!refreshedNotifications.has(id)) {
-
-                        refreshedNotifications.set(
-                            id,
-                            notification
-                        );
-
-                    }
-
+                if (
+                    belongsToCurrentModule(notification) &&
+                    !refreshedNotifications.has(id)
+                ) {
+                    refreshedNotifications.set(
+                        id,
+                        notification
+                    );
                 }
-            );
+            });
 
-
-            state.notifications =
-                refreshedNotifications;
-
-
-            // Keep the newest notifications first.
+            state.notifications = refreshedNotifications;
 
             sortNotifications();
-
-
-            // Remove excess notifications from the display cache.
-
             trimNotifications();
 
-
-            // Calculate unread count from the synchronized list.
-
-            state.unreadCount = [
-                ...state.notifications.values()
-            ].filter(
-                (notification) => !notification.is_read
-            ).length;
-
+            // The backend count includes all unread records,
+            // not just the 30 displayed in the dropdown.
+            if (
+                Number.isFinite(Number(data.unread_count))
+            ) {
+                state.unreadCount = Math.max(
+                    0,
+                    Number(data.unread_count)
+                );
+            } else {
+                recalculateUnreadCount();
+            }
 
             renderNotifications();
-
             updateBadge();
-
 
         } catch (error) {
 
@@ -563,28 +488,20 @@
                 error
             );
 
-
             if (!state.notifications.size) {
-
                 showMessage(
                     "Unable to load notifications. Please try again."
                 );
-
             }
 
-
         } finally {
-
             state.loading = false;
-
         }
-
     }
 
-
-    /* =====================================================
-       SORT NOTIFICATIONS
-       ===================================================== */
+    // -----------------------------------------------------
+    // SORT AND LIMIT
+    // -----------------------------------------------------
 
     function sortNotifications() {
 
@@ -599,25 +516,15 @@
                 new Date(b.created_at).getTime() || 0;
 
             return dateB - dateA;
-
         });
 
-
         state.notifications = new Map(
-
             sorted.map((notification) => [
                 notification.id,
                 notification
             ])
-
         );
-
     }
-
-
-    /* =====================================================
-       LIMIT NOTIFICATION CACHE
-       ===================================================== */
 
     function trimNotifications() {
 
@@ -629,19 +536,23 @@
             return;
         }
 
-
         state.notifications = new Map(
-
             entries.slice(0, CONFIG.maxNotifications)
-
         );
-
     }
 
+    function recalculateUnreadCount() {
 
-    /* =====================================================
-       RENDER NOTIFICATIONS
-       ===================================================== */
+        state.unreadCount = [
+            ...state.notifications.values()
+        ].filter(
+            (notification) => !notification.is_read
+        ).length;
+    }
+
+    // -----------------------------------------------------
+    // RENDER
+    // -----------------------------------------------------
 
     function renderNotifications() {
 
@@ -649,45 +560,28 @@
             return;
         }
 
-
         elements.list.replaceChildren();
-
 
         const notifications = [
             ...state.notifications.values()
         ];
 
-
         if (!notifications.length) {
-
             showMessage("No notifications yet.");
-
             return;
-
         }
-
 
         notifications.forEach((notification) => {
 
             elements.list.appendChild(
-
                 createNotificationElement(notification)
-
             );
-
         });
-
     }
-
-
-    /* =====================================================
-       CREATE NOTIFICATION ELEMENT
-       ===================================================== */
 
     function createNotificationElement(notification) {
 
         const item = document.createElement("div");
-
 
         item.className =
             `notification-item ${
@@ -696,39 +590,28 @@
                     : "is-unread bg-light"
             }`;
 
-
         item.dataset.notificationId =
             notification.id;
 
-
         item.setAttribute("role", "button");
-
         item.setAttribute("tabindex", "0");
-
 
         item.setAttribute(
             "aria-label",
             `${notification.title}. ${notification.message}`
         );
 
-
         const title = document.createElement("div");
 
         title.className =
             "notification-title fw-semibold";
 
-        title.textContent =
-            notification.title;
-
+        title.textContent = notification.title;
 
         const message = document.createElement("div");
 
-        message.className =
-            "notification-message";
-
-        message.textContent =
-            notification.message;
-
+        message.className = "notification-message";
+        message.textContent = notification.message;
 
         const date = document.createElement("small");
 
@@ -738,51 +621,25 @@
         date.textContent =
             formatDate(notification.created_at);
 
+        item.append(title, message, date);
 
-        item.append(
-            title,
-            message,
-            date
-        );
+        item.addEventListener("click", () => {
+            openNotification(notification);
+        });
 
+        item.addEventListener("keydown", (event) => {
 
-        item.addEventListener(
-            "click",
-            () => {
-
+            if (
+                event.key === "Enter" ||
+                event.key === " "
+            ) {
+                event.preventDefault();
                 openNotification(notification);
-
             }
-        );
-
-
-        item.addEventListener(
-            "keydown",
-            (event) => {
-
-                if (
-                    event.key === "Enter" ||
-                    event.key === " "
-                ) {
-
-                    event.preventDefault();
-
-                    openNotification(notification);
-
-                }
-
-            }
-        );
-
+        });
 
         return item;
-
     }
-
-
-    /* =====================================================
-       EMPTY / ERROR MESSAGE
-       ===================================================== */
 
     function showMessage(message) {
 
@@ -790,9 +647,7 @@
             return;
         }
 
-
         elements.list.replaceChildren();
-
 
         const empty = document.createElement("div");
 
@@ -801,15 +656,12 @@
 
         empty.textContent = message;
 
-
         elements.list.appendChild(empty);
-
     }
 
-
-    /* =====================================================
-       FORMAT DATE
-       ===================================================== */
+    // -----------------------------------------------------
+    // DATE
+    // -----------------------------------------------------
 
     function formatDate(value) {
 
@@ -817,58 +669,53 @@
             return "";
         }
 
-
         const date = new Date(value);
 
-
         if (Number.isNaN(date.getTime())) {
-
             return String(value);
-
         }
 
-
         return date.toLocaleString();
-
     }
 
-
-    /* =====================================================
-       UNREAD BADGE
-       ===================================================== */
+    // -----------------------------------------------------
+    // BADGE
+    // -----------------------------------------------------
 
     function updateBadge() {
 
-    if (!elements.badge) {
-        return;
-    }
+        if (!elements.badge) {
+            return;
+        }
 
-    const count = Math.max(0, state.unreadCount);
-
-    elements.badge.textContent =
-        count > 99 ? "99+" : String(count);
-
-    // Explicitly control visibility.
-    elements.badge.style.display =
-        count > 0 ? "inline-flex" : "none";
-
-    elements.badge.setAttribute(
-        "aria-label",
-        `${count} unread notifications`
-    );
-
-    if (elements.toggle) {
-
-        elements.toggle.setAttribute(
-            "aria-label",
-            `Notifications, ${count} unread`
+        const count = Math.max(
+            0,
+            state.unreadCount
         );
 
+        elements.badge.textContent =
+            count > 99 ? "99+" : String(count);
+
+        elements.badge.style.display =
+            count > 0 ? "inline-flex" : "none";
+
+        elements.badge.setAttribute(
+            "aria-label",
+            `${count} unread notifications`
+        );
+
+        if (elements.toggle) {
+
+            elements.toggle.setAttribute(
+                "aria-label",
+                `Notifications, ${count} unread`
+            );
+        }
     }
-}
-    /* =====================================================
-       OPEN NOTIFICATION
-       ===================================================== */
+
+    // -----------------------------------------------------
+    // OPEN NOTIFICATION
+    // -----------------------------------------------------
 
     async function openNotification(notification) {
 
@@ -876,140 +723,103 @@
             return;
         }
 
-
         if (!notification.is_read) {
 
             const success =
                 await markAsRead(notification.id);
 
-
-            // Do not navigate if the server rejected the
-            // mark-as-read operation.
-
             if (!success) {
-
                 return;
-
             }
-
         }
 
+        if (!notification.url) {
+            return;
+        }
 
-        if (notification.url) {
+        try {
 
-            // Prevent javascript: and other unsafe schemes.
+            const target = new URL(
+                notification.url,
+                window.location.origin
+            );
 
-            try {
-
-                const target =
-                    new URL(
-                        notification.url,
-                        window.location.origin
-                    );
-
-
-                if (
-                    target.origin !== window.location.origin ||
-                    !["http:", "https:"].includes(target.protocol)
-                ) {
-
-                    console.warn(
-                        "Blocked unsafe notification URL:",
-                        notification.url
-                    );
-
-                    return;
-
-                }
-
-
-                window.location.assign(target.href);
-
-
-            } catch (error) {
-
-                console.error(
-                    "Invalid notification URL:",
-                    error
+            if (
+                target.origin !== window.location.origin ||
+                !["http:", "https:"].includes(target.protocol)
+            ) {
+                console.warn(
+                    "Blocked unsafe notification URL:",
+                    notification.url
                 );
 
+                return;
             }
 
-        }
+            window.location.assign(target.href);
 
+        } catch (error) {
+
+            console.error(
+                "Invalid notification URL:",
+                error
+            );
+        }
     }
 
-
-    /* =====================================================
-       MARK ONE NOTIFICATION AS READ
-       ===================================================== */
+    // -----------------------------------------------------
+    // MARK ONE AS READ
+    // -----------------------------------------------------
 
     async function markAsRead(id) {
 
         const notification =
             state.notifications.get(String(id));
 
-
         if (!notification || notification.is_read) {
-
             return true;
-
         }
-
 
         try {
 
             await requestJson(
-
                 CONFIG.markReadUrl(id),
-
                 {
                     method: "POST"
                 }
-
             );
 
-
             notification.is_read = true;
-
 
             state.notifications.set(
                 notification.id,
                 notification
             );
 
-
             state.unreadCount = Math.max(
                 0,
                 state.unreadCount - 1
             );
 
-
             updateBadge();
 
-
             const node = elements.list.querySelector(
-
                 `[data-notification-id="${CSS.escape(
                     notification.id
                 )}"]`
-
             );
-
 
             if (node) {
 
-                node.classList.remove("bg-light");
-
-                node.classList.remove("is-unread");
+                node.classList.remove(
+                    "bg-light",
+                    "is-unread"
+                );
 
                 node.classList.add("is-read");
-
             }
 
-
             return true;
-
 
         } catch (error) {
 
@@ -1018,17 +828,13 @@
                 error
             );
 
-
             return false;
-
         }
-
     }
 
-
-    /* =====================================================
-       MARK ALL NOTIFICATIONS AS READ
-       ===================================================== */
+    // -----------------------------------------------------
+    // MARK ALL AS READ
+    // -----------------------------------------------------
 
     function setupMarkAllButton() {
 
@@ -1036,14 +842,11 @@
             return;
         }
 
-
         elements.markAll.addEventListener(
             "click",
             markAllAsRead
         );
-
     }
-
 
     async function markAllAsRead() {
 
@@ -1051,151 +854,91 @@
             !elements.markAll ||
             state.markingAllRead
         ) {
-
             return;
-
         }
 
-
         state.markingAllRead = true;
-
         elements.markAll.disabled = true;
-
 
         try {
 
             await requestJson(
-
-                CONFIG.markAllReadUrl,
-
+                getMarkAllUrl(),
                 {
                     method: "POST"
                 }
-
             );
 
-
-            state.notifications.forEach(
-                (notification) => {
-
-                    notification.is_read = true;
-
-                }
-            );
-
+            // Only the notifications currently loaded for
+            // this department are updated locally.
+            state.notifications.forEach((notification) => {
+                notification.is_read = true;
+            });
 
             state.unreadCount = 0;
 
-
             updateBadge();
-
-
-            elements.list
-                .querySelectorAll(".notification-item")
-                .forEach((item) => {
-
-                    item.classList.remove(
-                        "bg-light",
-                        "is-unread"
-                    );
-
-                    item.classList.add("is-read");
-
-                });
-
+            renderNotifications();
 
         } catch (error) {
 
             console.error(
-                "Unable to mark all notifications as read:",
+                "Unable to mark notifications as read:",
                 error
             );
 
         } finally {
 
             state.markingAllRead = false;
-
             elements.markAll.disabled = false;
-
         }
-
     }
 
-
-    /* =====================================================
-       RECEIVE LIVE NOTIFICATION
-       ===================================================== */
+    // -----------------------------------------------------
+    // LIVE NOTIFICATION
+    // -----------------------------------------------------
 
     function addLiveNotification(raw) {
 
         const notification =
             normalizeNotification(raw);
 
-
-        if (!notification) {
-            return;
-        }
-
-
-        // Prevent duplicate notifications.
-
         if (
-            state.notifications.has(notification.id)
+            !notification ||
+            !belongsToCurrentModule(notification)
         ) {
-
             return;
-
         }
 
-
-        // New live notifications are always unread.
+        if (state.notifications.has(notification.id)) {
+            return;
+        }
 
         notification.is_read = false;
-
-
-        // Add notification to local cache.
 
         state.notifications.set(
             notification.id,
             notification
         );
 
-
-        // Keep newest notifications first.
-
         sortNotifications();
-
         trimNotifications();
 
-
-        // Recalculate unread count.
-
-        state.unreadCount = [
-            ...state.notifications.values()
-        ].filter(
-            (item) => !item.is_read
-        ).length;
-
-
-        // Update the notification interface.
+        state.unreadCount += 1;
 
         renderNotifications();
-
         updateBadge();
-
     }
 
-
-    /* =====================================================
-       WEBSOCKET CONNECTION
-       ===================================================== */
+    // -----------------------------------------------------
+    // WEBSOCKET
+    // -----------------------------------------------------
 
     function connectWebSocket() {
 
         if (state.destroyed) {
             return;
         }
-
 
         if (!("WebSocket" in window)) {
 
@@ -1204,9 +947,7 @@
             );
 
             return;
-
         }
-
 
         if (
             state.socket &&
@@ -1215,28 +956,21 @@
                 state.socket.readyState === WebSocket.CONNECTING
             )
         ) {
-
             return;
-
         }
-
 
         const scheme =
             window.location.protocol === "https:"
                 ? "wss"
                 : "ws";
 
-
         const socketUrl =
             `${scheme}://${window.location.host}` +
             CONFIG.websocketPath;
 
-
         try {
 
-            state.socket =
-                new WebSocket(socketUrl);
-
+            state.socket = new WebSocket(socketUrl);
 
         } catch (error) {
 
@@ -1245,16 +979,11 @@
                 error
             );
 
-
             scheduleReconnect();
-
             return;
-
         }
 
-
         const socket = state.socket;
-
 
         socket.onopen = () => {
 
@@ -1262,21 +991,15 @@
                 return;
             }
 
-
             state.connected = true;
-
             state.reconnectAttempt = 0;
 
-
             clearReconnectTimer();
-
 
             console.info(
                 "MediCare HMS: Notification WebSocket connected."
             );
-
         };
-
 
         socket.onmessage = (event) => {
 
@@ -1284,21 +1007,14 @@
                 return;
             }
 
-
             try {
 
-                const payload =
-                    JSON.parse(event.data);
-
-
-                // Supports both direct and wrapped payloads.
+                const payload = JSON.parse(event.data);
 
                 const notification =
                     payload.notification || payload;
 
-
                 addLiveNotification(notification);
-
 
             } catch (error) {
 
@@ -1306,11 +1022,8 @@
                     "Invalid notification WebSocket message:",
                     error
                 );
-
             }
-
         };
-
 
         socket.onclose = () => {
 
@@ -1318,20 +1031,13 @@
                 return;
             }
 
-
             state.connected = false;
-
             state.socket = null;
 
-
             if (!state.destroyed) {
-
                 scheduleReconnect();
-
             }
-
         };
-
 
         socket.onerror = (error) => {
 
@@ -1340,27 +1046,18 @@
                 error
             );
 
-
-            // Closing the socket allows onclose to handle
-            // reconnection in one place.
-
             if (
                 socket.readyState === WebSocket.OPEN ||
                 socket.readyState === WebSocket.CONNECTING
             ) {
-
                 socket.close();
-
             }
-
         };
-
     }
 
-
-    /* =====================================================
-       WEBSOCKET RECONNECTION
-       ===================================================== */
+    // -----------------------------------------------------
+    // RECONNECTION
+    // -----------------------------------------------------
 
     function scheduleReconnect() {
 
@@ -1368,64 +1065,41 @@
             state.destroyed ||
             state.reconnectTimer
         ) {
-
             return;
-
         }
 
-
         const delay = Math.min(
-
             CONFIG.reconnectBaseMs *
                 (2 ** state.reconnectAttempt),
-
             CONFIG.reconnectMaxMs
-
         );
 
-
-        const jitter =
-            Math.floor(
-                Math.random() * CONFIG.reconnectJitterMs
-            );
-
+        const jitter = Math.floor(
+            Math.random() * CONFIG.reconnectJitterMs
+        );
 
         state.reconnectAttempt += 1;
 
+        state.reconnectTimer = setTimeout(() => {
 
-        state.reconnectTimer = setTimeout(
+            state.reconnectTimer = null;
+            connectWebSocket();
 
-            () => {
-
-                state.reconnectTimer = null;
-
-                connectWebSocket();
-
-            },
-
-            delay + jitter
-
-        );
-
+        }, delay + jitter);
     }
-
 
     function clearReconnectTimer() {
 
         if (state.reconnectTimer) {
 
             clearTimeout(state.reconnectTimer);
-
             state.reconnectTimer = null;
-
         }
-
     }
 
-
-    /* =====================================================
-       PERIODIC NOTIFICATION REFRESH
-       ===================================================== */
+    // -----------------------------------------------------
+    // PERIODIC REFRESH
+    // -----------------------------------------------------
 
     function startPeriodicRefresh() {
 
@@ -1433,29 +1107,18 @@
             return;
         }
 
+        state.refreshTimer = setInterval(() => {
 
-        state.refreshTimer = setInterval(
+            if (!document.hidden) {
+                loadNotifications();
+            }
 
-            () => {
-
-                if (!document.hidden) {
-
-                    loadNotifications();
-
-                }
-
-            },
-
-            CONFIG.refreshIntervalMs
-
-        );
-
+        }, CONFIG.refreshIntervalMs);
     }
 
-
-    /* =====================================================
-       HANDLE BROWSER TAB VISIBILITY
-       ===================================================== */
+    // -----------------------------------------------------
+    // VISIBILITY
+    // -----------------------------------------------------
 
     function handleVisibilityChange() {
 
@@ -1463,48 +1126,32 @@
             return;
         }
 
-
-        // Refresh notifications in case events were missed.
-
         loadNotifications();
-
-
-        // Reconnect if the socket is unavailable.
 
         if (
             !state.socket ||
             state.socket.readyState === WebSocket.CLOSED
         ) {
-
             clearReconnectTimer();
-
             connectWebSocket();
-
         }
-
     }
 
-
-    /* =====================================================
-       CLEANUP
-       ===================================================== */
+    // -----------------------------------------------------
+    // CLEANUP
+    // -----------------------------------------------------
 
     function cleanup() {
 
         state.destroyed = true;
 
-
         clearReconnectTimer();
-
 
         if (state.refreshTimer) {
 
             clearInterval(state.refreshTimer);
-
             state.refreshTimer = null;
-
         }
-
 
         if (state.socket) {
 
@@ -1513,29 +1160,19 @@
             state.socket = null;
 
             socket.onopen = null;
-
             socket.onmessage = null;
-
             socket.onclose = null;
-
             socket.onerror = null;
-
 
             if (
                 socket.readyState === WebSocket.OPEN ||
                 socket.readyState === WebSocket.CONNECTING
             ) {
-
                 socket.close();
-
             }
-
         }
 
-
         state.connected = false;
-
     }
-
 
 })();

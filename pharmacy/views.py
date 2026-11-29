@@ -254,6 +254,7 @@ def delete_medicine(request, id):
 # =========================================================
 # DISPENSE MEDICINE
 # =========================================================
+
 @login_required
 @transaction.atomic
 def dispense_medicine(request):
@@ -264,20 +265,14 @@ def dispense_medicine(request):
 
     if request.method == "POST":
 
-        prescription_id = request.POST.get(
-            "prescription_id"
-        )
+        prescription_id = request.POST.get("prescription_id")
 
         if not prescription_id:
-
             messages.error(
                 request,
                 "Please select a prescription."
             )
-
-            return redirect(
-                "dispense_medicine"
-            )
+            return redirect("dispense_medicine")
 
         # =================================================
         # LOCK PRESCRIPTION
@@ -299,18 +294,13 @@ def dispense_medicine(request):
         # =================================================
 
         if prescription.status == "CANCELLED":
-
             messages.error(
                 request,
                 "This prescription has been cancelled."
             )
-
-            return redirect(
-                "dispense_medicine"
-            )
+            return redirect("dispense_medicine")
 
         if prescription.status == "DISPENSED":
-
             messages.warning(
                 request,
                 (
@@ -318,10 +308,7 @@ def dispense_medicine(request):
                     f"has already been fully dispensed."
                 )
             )
-
-            return redirect(
-                "dispense_medicine"
-            )
+            return redirect("dispense_medicine")
 
         # =================================================
         # PATIENT
@@ -330,15 +317,11 @@ def dispense_medicine(request):
         patient = prescription.patient
 
         if not patient:
-
             messages.error(
                 request,
                 "The prescription has no patient."
             )
-
-            return redirect(
-                "dispense_medicine"
-            )
+            return redirect("dispense_medicine")
 
         # =================================================
         # ENCOUNTER
@@ -358,9 +341,7 @@ def dispense_medicine(request):
 
         sale_items = []
 
-        grand_total = Decimal(
-            "0.00"
-        )
+        grand_total = Decimal("0.00")
 
         # =================================================
         # PROCESS ITEMS
@@ -368,33 +349,19 @@ def dispense_medicine(request):
 
         for prescription_item in prescription_items:
 
-            quantity_key = (
-                f"quantity_{prescription_item.id}"
-            )
+            quantity_key = f"quantity_{prescription_item.id}"
 
-            quantity_value = request.POST.get(
-                quantity_key
-            )
+            quantity_value = request.POST.get(quantity_key)
 
-            # Empty means pharmacist is not dispensing
-            # this particular medicine right now.
-            if (
-                quantity_value is None
-                or quantity_value == ""
-            ):
+            # Empty means this medicine is not being
+            # dispensed during the current transaction.
+            if quantity_value is None or quantity_value == "":
                 continue
 
             try:
+                quantity = int(quantity_value)
 
-                quantity = int(
-                    quantity_value
-                )
-
-            except (
-                TypeError,
-                ValueError
-            ):
-
+            except (TypeError, ValueError):
                 messages.error(
                     request,
                     (
@@ -402,13 +369,9 @@ def dispense_medicine(request):
                         f"{prescription_item.medicine.name}."
                     )
                 )
-
-                return redirect(
-                    "dispense_medicine"
-                )
+                return redirect("dispense_medicine")
 
             if quantity <= 0:
-
                 messages.error(
                     request,
                     (
@@ -417,10 +380,7 @@ def dispense_medicine(request):
                         f"must be greater than zero."
                     )
                 )
-
-                return redirect(
-                    "dispense_medicine"
-                )
+                return redirect("dispense_medicine")
 
             # =================================================
             # REMAINING PRESCRIPTION QUANTITY
@@ -428,12 +388,10 @@ def dispense_medicine(request):
 
             remaining_quantity = (
                 prescription_item.quantity
-                -
-                prescription_item.dispensed_quantity
+                - prescription_item.dispensed_quantity
             )
 
             if quantity > remaining_quantity:
-
                 messages.error(
                     request,
                     (
@@ -443,10 +401,7 @@ def dispense_medicine(request):
                         f"remain on the prescription."
                     )
                 )
-
-                return redirect(
-                    "dispense_medicine"
-                )
+                return redirect("dispense_medicine")
 
             # =================================================
             # LOCK MEDICINE STOCK
@@ -455,9 +410,7 @@ def dispense_medicine(request):
             medicine = (
                 Medicine.objects
                 .select_for_update()
-                .get(
-                    id=prescription_item.medicine_id
-                )
+                .get(id=prescription_item.medicine_id)
             )
 
             # =================================================
@@ -465,18 +418,11 @@ def dispense_medicine(request):
             # =================================================
 
             if medicine.status != "ACTIVE":
-
                 messages.error(
                     request,
-                    (
-                        f"{medicine.name} "
-                        f"is not active."
-                    )
+                    f"{medicine.name} is not active."
                 )
-
-                return redirect(
-                    "dispense_medicine"
-                )
+                return redirect("dispense_medicine")
 
             # =================================================
             # EXPIRY
@@ -484,82 +430,49 @@ def dispense_medicine(request):
 
             if (
                 medicine.expiry_date
-                and medicine.expiry_date
-                < timezone.now().date()
+                and medicine.expiry_date < timezone.now().date()
             ):
-
                 messages.error(
                     request,
                     (
-                        f"{medicine.name} "
-                        f"has expired and cannot be dispensed."
+                        f"{medicine.name} has expired "
+                        "and cannot be dispensed."
                     )
                 )
-
-                return redirect(
-                    "dispense_medicine"
-                )
+                return redirect("dispense_medicine")
 
             # =================================================
             # STOCK
             # =================================================
 
             if medicine.quantity < quantity:
-
                 messages.error(
                     request,
                     (
-                        f"Insufficient stock for "
-                        f"{medicine.name}. "
-                        f"Available stock: "
-                        f"{medicine.quantity}."
+                        f"Insufficient stock for {medicine.name}. "
+                        f"Available stock: {medicine.quantity}."
                     )
                 )
-
-                return redirect(
-                    "dispense_medicine"
-                )
+                return redirect("dispense_medicine")
 
             # =================================================
             # PRICES
             # =================================================
 
-            buying_price = (
-                medicine.buying_price
-            )
+            buying_price = medicine.buying_price
+            selling_price = medicine.selling_price
 
-            selling_price = (
-                medicine.selling_price
-            )
+            total_price = selling_price * quantity
 
-            total_price = (
-                selling_price *
-                quantity
-            )
-
-            grand_total += (
-                total_price
-            )
+            grand_total += total_price
 
             sale_items.append({
-
-                "prescription_item":
-                    prescription_item,
-
-                "medicine":
-                    medicine,
-
-                "quantity":
-                    quantity,
-
-                "buying_price":
-                    buying_price,
-
-                "selling_price":
-                    selling_price,
-
-                "total_price":
-                    total_price,
+                "prescription_item": prescription_item,
+                "medicine": medicine,
+                "quantity": quantity,
+                "buying_price": buying_price,
+                "selling_price": selling_price,
+                "total_price": total_price,
             })
 
         # =====================================================
@@ -567,101 +480,54 @@ def dispense_medicine(request):
         # =====================================================
 
         if not sale_items:
-
             messages.error(
                 request,
                 "Please enter a dispensing quantity."
             )
-
-            return redirect(
-                "dispense_medicine"
-            )
+            return redirect("dispense_medicine")
 
         # =====================================================
         # CREATE PHARMACY SALE
         # =====================================================
 
         sale = PharmacySale.objects.create(
-
             patient=patient,
-
-            patient_name=str(
-                patient
-            ),
-
+            patient_name=str(patient),
             patient_number=getattr(
                 patient,
                 "patient_number",
                 ""
             ),
-
             encounter=encounter,
-
             prescription=prescription,
-
             issued_by=request.user,
-
             total_amount=grand_total,
-
-            amount_paid=Decimal(
-                "0.00"
-            ),
-
+            amount_paid=Decimal("0.00"),
             payment_status="PENDING"
         )
 
         # =====================================================
-        # CREATE SALE ITEMS
+        # CREATE SALE ITEMS AND REDUCE STOCK
         # =====================================================
 
         for item in sale_items:
 
-            prescription_item = (
-                item[
-                    "prescription_item"
-                ]
-            )
-
-            medicine = (
-                item["medicine"]
-            )
-
-            quantity = (
-                item["quantity"]
-            )
+            prescription_item = item["prescription_item"]
+            medicine = item["medicine"]
+            quantity = item["quantity"]
 
             PharmacySaleItem.objects.create(
-
                 sale=sale,
-
-                prescription_item=(
-                    prescription_item
-                ),
-
+                prescription_item=prescription_item,
                 medicine=medicine,
-
                 quantity=quantity,
-
-                buying_price=(
-                    item["buying_price"]
-                ),
-
-                selling_price=(
-                    item["selling_price"]
-                ),
-
-                total_price=(
-                    item["total_price"]
-                )
+                buying_price=item["buying_price"],
+                selling_price=item["selling_price"],
+                total_price=item["total_price"]
             )
 
-            # =================================================
-            # REDUCE STOCK
-            # =================================================
-
-            medicine.quantity -= (
-                quantity
-            )
+            # Reduce medicine stock.
+            medicine.quantity -= quantity
 
             medicine.save(
                 update_fields=[
@@ -670,13 +536,8 @@ def dispense_medicine(request):
                 ]
             )
 
-            # =================================================
-            # UPDATE DISPENSED QUANTITY
-            # =================================================
-
-            prescription_item.dispensed_quantity += (
-                quantity
-            )
+            # Update dispensed prescription quantity.
+            prescription_item.dispensed_quantity += quantity
 
             prescription_item.save(
                 update_fields=[
@@ -702,28 +563,17 @@ def dispense_medicine(request):
             for item in all_items
         )
 
-        if (
-            total_dispensed >=
-            total_prescribed
-        ):
-
-            prescription.status = (
-                "DISPENSED"
-            )
+        if total_dispensed >= total_prescribed:
+            prescription.status = "DISPENSED"
 
         elif total_dispensed > 0:
-
-            prescription.status = (
-                "PARTIALLY_DISPENSED"
-            )
+            prescription.status = "PARTIALLY_DISPENSED"
 
         else:
+            prescription.status = "PENDING"
 
-            prescription.status = (
-                "PENDING"
-            )
-
-            prescription.save(
+        # Save every status change.
+        prescription.save(
             update_fields=["status"]
         )
 
@@ -734,6 +584,45 @@ def dispense_medicine(request):
         from billing.services import add_pharmacy_charge
 
         invoice, invoice_items = add_pharmacy_charge(sale)
+
+        # =====================================================
+        # NOTIFY BILLING DEPARTMENT
+        # =====================================================
+
+        try:
+
+            send_notification(
+                title="New Pharmacy Charge",
+
+                message=(
+                    "A pharmacy sale has been added to the "
+                    "central billing invoice. "
+                    f"Sale reference: {sale.sale_number}. "
+                    f"Invoice reference: {invoice.invoice_number}. "
+                    f"Amount: UGX {grand_total:,.2f}. "
+                    "The invoice is awaiting payment processing."
+                ),
+
+                notification_type="PHARMACY_CHARGE",
+
+                department="BILLING",
+
+                source_module="PHARMACY",
+
+                target_module="BILLING",
+
+                reference_id=invoice.id,
+
+                sender=request.user,
+            )
+
+        except Exception:
+            logger.exception(
+                "Failed to notify Billing about invoice %s "
+                "created from pharmacy sale %s",
+                invoice.id,
+                sale.sale_number,
+            )
 
         # =====================================================
         # AUDIT LOG
@@ -803,6 +692,7 @@ def dispense_medicine(request):
     selected_prescription = None
 
     if selected_prescription_id:
+
         selected_prescription = prescriptions.filter(
             id=selected_prescription_id
         ).first()
@@ -810,8 +700,10 @@ def dispense_medicine(request):
         if selected_prescription is None:
             messages.warning(
                 request,
-                "The selected prescription is unavailable "
-                "or has already been fully dispensed."
+                (
+                    "The selected prescription is unavailable "
+                    "or has already been fully dispensed."
+                )
             )
 
     return render(
@@ -822,332 +714,6 @@ def dispense_medicine(request):
             "selected_prescription": selected_prescription,
         }
     )
-
-
-    # if request.method == "POST":
-
-    #     # -------------------------------------------------
-    #     # PATIENT INFORMATION
-    #     # -------------------------------------------------
-
-    #     patient_name = request.POST.get(
-    #         "patient_name",
-    #         ""
-    #     ).strip()
-
-    #     patient_number = request.POST.get(
-    #         "patient_number",
-    #         ""
-    #     ).strip()
-
-    #     if not patient_name:
-
-    #         messages.error(
-    #             request,
-    #             "Please enter the patient name."
-    #         )
-
-    #         return redirect("dispense_medicine")
-
-    #     # -------------------------------------------------
-    #     # MEDICINES FROM FORM
-    #     #
-    #     # IMPORTANT:
-    #     # HTML uses medicine_id[]
-    #     # -------------------------------------------------
-
-    #     medicine_ids = request.POST.getlist(
-    #         "medicine_id[]"
-    #     )
-
-    #     quantities = request.POST.getlist(
-    #         "quantity[]"
-    #     )
-
-    #     if not medicine_ids:
-
-    #         messages.error(
-    #             request,
-    #             "Please select at least one medicine."
-    #         )
-
-    #         return redirect("dispense_medicine")
-
-    #     # -------------------------------------------------
-    #     # BUILD SALE ITEMS
-    #     # -------------------------------------------------
-
-    #     sale_items = []
-
-    #     grand_total = Decimal("0.00")
-
-    #     for index, medicine_id in enumerate(
-    #         medicine_ids
-    #     ):
-
-    #         if not medicine_id:
-    #             continue
-
-    #         # -------------------------------------------------
-    #         # QUANTITY
-    #         # -------------------------------------------------
-
-    #         if index >= len(quantities):
-
-    #             messages.error(
-    #                 request,
-    #                 "A medicine quantity is missing."
-    #             )
-
-    #             return redirect(
-    #                 "dispense_medicine"
-    #             )
-
-    #         try:
-
-    #             quantity = int(
-    #                 quantities[index]
-    #             )
-
-    #         except (
-    #             TypeError,
-    #             ValueError
-    #         ):
-
-    #             messages.error(
-    #                 request,
-    #                 "Invalid medicine quantity."
-    #             )
-
-    #             return redirect(
-    #                 "dispense_medicine"
-    #             )
-
-    #         if quantity <= 0:
-
-    #             messages.error(
-    #                 request,
-    #                 "Medicine quantity must be greater than zero."
-    #             )
-
-    #             return redirect(
-    #                 "dispense_medicine"
-    #             )
-
-    #         # -------------------------------------------------
-    #         # GET MEDICINE
-    #         # -------------------------------------------------
-
-    #         medicine = get_object_or_404(
-    #             Medicine,
-    #             id=medicine_id,
-    #             status="ACTIVE"
-    #         )
-
-    #         # -------------------------------------------------
-    #         # CHECK STOCK
-    #         # -------------------------------------------------
-
-    #         if medicine.quantity < quantity:
-
-    #             messages.error(
-    #                 request,
-    #                 f"Insufficient stock for "
-    #                 f"{medicine.name}. "
-    #                 f"Available stock: "
-    #                 f"{medicine.quantity}."
-    #             )
-
-    #             return redirect(
-    #                 "dispense_medicine"
-    #             )
-
-    #         # -------------------------------------------------
-    #         # PRICES
-    #         # -------------------------------------------------
-
-    #         buying_price = (
-    #             medicine.buying_price
-    #         )
-
-    #         selling_price = (
-    #             medicine.selling_price
-    #         )
-
-    #         # -------------------------------------------------
-    #         # TOTAL FOR THIS MEDICINE
-    #         # -------------------------------------------------
-
-    #         total_price = (
-    #             selling_price * quantity
-    #         )
-
-    #         grand_total += total_price
-
-    #         # -------------------------------------------------
-    #         # STORE ITEM
-    #         # -------------------------------------------------
-
-    #         sale_items.append({
-
-    #             "medicine": medicine,
-
-    #             "quantity": quantity,
-
-    #             "buying_price": buying_price,
-
-    #             "selling_price": selling_price,
-
-    #             "total_price": total_price,
-
-    #         })
-
-    #     # -------------------------------------------------
-    #     # CHECK SALE ITEMS
-    #     # -------------------------------------------------
-
-    #     if not sale_items:
-
-    #         messages.error(
-    #             request,
-    #             "Please select at least one medicine."
-    #         )
-
-    #         return redirect(
-    #             "dispense_medicine"
-    #         )
-
-    #     # -------------------------------------------------
-    #     # CREATE SALE
-    #     # -------------------------------------------------
-
-    #     sale = PharmacySale.objects.create(
-
-    #         patient_name=patient_name,
-
-    #         patient_number=patient_number,
-
-    #         issued_by=request.user,
-
-    #         total_amount=grand_total,
-
-    #         amount_paid=Decimal("0.00"),
-
-    #         payment_status="PENDING"
-
-    #     )
-
-    #     # -------------------------------------------------
-    #     # CREATE SALE ITEMS
-    #     # -------------------------------------------------
-
-    #     for item in sale_items:
-
-    #         medicine = item["medicine"]
-
-    #         PharmacySaleItem.objects.create(
-
-    #             sale=sale,
-
-    #             medicine=medicine,
-
-    #             quantity=item["quantity"],
-
-    #             buying_price=item["buying_price"],
-
-    #             selling_price=item["selling_price"],
-
-    #             total_price=item["total_price"]
-
-    #         )
-
-    #         # -------------------------------------------------
-    #         # REDUCE STOCK
-    #         # -------------------------------------------------
-
-    #         medicine.quantity -= (
-    #             item["quantity"]
-    #         )
-
-    #         medicine.save(
-    #             update_fields=[
-    #                 "quantity",
-    #                 "updated_at"
-    #             ]
-    #         )
-
-    #     # -------------------------------------------------
-    #     # AUDIT LOG
-    #     # -------------------------------------------------
-
-    #     PharmacyAuditLog.objects.create(
-
-    #         user=request.user,
-
-    #         action="MEDICINE_DISPENSED",
-
-    #         reference=sale.sale_number,
-
-    #         description=(
-    #             f"Pharmacy sale "
-    #             f"{sale.sale_number} "
-    #             f"created for "
-    #             f"{patient_name}. "
-    #             f"Total amount: "
-    #             f"UGX {grand_total:,.2f}"
-    #         ),
-
-    #         ip_address=request.META.get(
-    #             "REMOTE_ADDR"
-    #         )
-
-    #     )
-
-    #     # -------------------------------------------------
-    #     # SUCCESS
-    #     # -------------------------------------------------
-
-    #     messages.success(
-
-    #         request,
-
-    #         f"Medicine issue completed successfully. "
-    #         f"Bill {sale.sale_number} created."
-
-    #     )
-
-    #     return redirect(
-
-    #         "pharmacy_receipt",
-
-    #         sale_id=sale.id
-
-    #     )
-
-    # # =====================================================
-    # # GET REQUEST
-    # # =====================================================
-
-    # medicines = (
-    #     Medicine.objects
-    #     .filter(
-    #         quantity__gt=0,
-    #         status="ACTIVE"
-    #     )
-    #     .order_by("name")
-    # )
-
-    # return render(
-
-    #     request,
-
-    #     "pharmacy/dispense_medicine.html",
-
-    #     {
-    #         "medicines": medicines
-    #     }
-
-    # )
 
 # =========================================================
 # MEDICINE SALES HISTORY
@@ -1626,25 +1192,30 @@ def create_prescription(request):
                     #
                     # =========================================
 
-                    try:
+            
+                    # =========================================
+                    # NOTIFY PHARMACY
+                    # =========================================
 
+                    try:
                         send_notification(
                             title="New Prescription Received",
 
                             message=(
-                                f"A new prescription has been created "
-                                f"for patient {patient.patient_number}. "
-                                f"Prescription reference: "
-                                f"#{prescription.id}. "
-                              f"Prescribed by: {request.user.get_full_name()}"
-                               f"or Prescribed by: {request.user.get_full_name()}"
+                                "A new prescription has been created "
+                                "and is awaiting pharmacy dispensing. "
+                                f"Prescription reference: #{prescription.id}. "
+                                f"Prescribed by: "
+                                f"{request.user.get_full_name() or request.user.username}."
                             ),
 
                             notification_type="PRESCRIPTION",
 
                             department="PHARMACY",
 
-                            source_module="pharmacy",
+                            source_module="CONSULTATIONS",
+
+                            target_module="PHARMACY",
 
                             reference_id=prescription.id,
 
@@ -1661,6 +1232,7 @@ def create_prescription(request):
                             "Failed to notify Pharmacy about prescription %s",
                             prescription.id,
                         )
+
 
                     # =========================================
                     # SUCCESS

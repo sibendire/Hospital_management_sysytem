@@ -27,6 +27,15 @@ from .forms import (
     PaymentForm
 )
 
+import logging
+
+from django.db import transaction
+from django.db.models import Sum, Q
+
+from notifications.services import send_notification
+
+
+logger = logging.getLogger(__name__)
 
 @login_required
 def billing_dashboard(request):
@@ -342,16 +351,29 @@ def delete_invoice_item(request, item_id):
     )
 
 @login_required
+@transaction.atomic
 def record_payment(request, invoice_id):
 
+    # --------------------------------------------------
+    # LOAD INVOICE
+    # Lock the invoice during payment processing to
+    # prevent concurrent payments exceeding its balance.
+    # --------------------------------------------------
+
+    invoice_queryset = Invoice.objects.select_related("patient")
+
+    if request.method == "POST":
+        invoice_queryset = invoice_queryset.select_for_update()
+
     invoice = get_object_or_404(
-        Invoice.objects.select_related("patient"),
+        invoice_queryset,
         id=invoice_id
     )
 
     # --------------------------------------------------
-    # Prevent payment on cancelled invoice
+    # PREVENT PAYMENT ON CANCELLED INVOICE
     # --------------------------------------------------
+
     if invoice.status == "CANCELLED":
 
         messages.error(
@@ -365,8 +387,9 @@ def record_payment(request, invoice_id):
         )
 
     # --------------------------------------------------
-    # Calculate amount already paid
+    # CALCULATE AMOUNT ALREADY PAID
     # --------------------------------------------------
+
     paid_amount = (
         invoice.payments
         .filter(status="COMPLETED")
@@ -377,11 +400,15 @@ def record_payment(request, invoice_id):
     )
 
     # --------------------------------------------------
-    # Calculate invoice balance
+    # CALCULATE OUTSTANDING BALANCE
     # --------------------------------------------------
+
     invoice_total = invoice.total_amount or Decimal("0.00")
 
-    balance = invoice_total - paid_amount
+    balance = max(
+        invoice_total - paid_amount,
+        Decimal("0.00")
+    )
 
     if balance <= Decimal("0.00"):
 
@@ -396,8 +423,9 @@ def record_payment(request, invoice_id):
         )
 
     # --------------------------------------------------
-    # Process payment
+    # PROCESS PAYMENT
     # --------------------------------------------------
+
     if request.method == "POST":
 
         form = PaymentForm(
@@ -419,9 +447,10 @@ def record_payment(request, invoice_id):
 
             payment.status = "COMPLETED"
 
-            # --------------------------------------------------
-            # Prevent payment exceeding invoice balance
-            # --------------------------------------------------
+            # ------------------------------------------
+            # PREVENT PAYMENT EXCEEDING BALANCE
+            # ------------------------------------------
+
             if payment.amount > balance:
 
                 form.add_error(
@@ -434,17 +463,105 @@ def record_payment(request, invoice_id):
 
             else:
 
+                # --------------------------------------
+                # SAVE PAYMENT
+                # Payment.save() already updates the
+                # invoice payment status.
+                # --------------------------------------
+
                 payment.save()
 
-                # Recalculate invoice payment status
-                invoice.update_payment_status()
+                invoice.refresh_from_db()
+
+                remaining_balance = invoice.balance
+
+                # --------------------------------------
+                # IDENTIFY DEPARTMENTS ON THIS INVOICE
+                # --------------------------------------
+
+                department_mapping = {
+                    "LABORATORY": "LABORATORY",
+                    "PHARMACY": "PHARMACY",
+                    "CONSULTATION": "CONSULTATIONS",
+                    "ADMISSION": "WARDS",
+                }
+
+                service_types = set(
+                    invoice.items.values_list(
+                        "service_type",
+                        flat=True
+                    ).distinct()
+                )
+
+                departments = {
+                    department_mapping[service_type]
+                    for service_type in service_types
+                    if service_type in department_mapping
+                }
+
+                # --------------------------------------
+                # NOTIFY RELEVANT DEPARTMENTS
+                # --------------------------------------
+
+                payment_status = (
+                    "fully paid"
+                    if invoice.payment_status == "PAID"
+                    else "partially paid"
+                )
+
+                for department in departments:
+
+                    try:
+
+                        send_notification(
+                            title="Patient Invoice Payment Received",
+
+                            message=(
+                                f"A payment of UGX "
+                                f"{payment.amount:,.2f} "
+                                f"has been received for invoice "
+                                f"{invoice.invoice_number}. "
+                                f"Receipt reference: "
+                                f"{payment.receipt_number}. "
+                                f"Payment status: {payment_status}. "
+                                f"Outstanding balance: "
+                                f"UGX {remaining_balance:,.2f}."
+                            ),
+
+                            notification_type="PAYMENT_RECEIVED",
+
+                            department=department,
+
+                            source_module="BILLING",
+
+                            target_module=department,
+
+                            reference_id=invoice.id,
+
+                            sender=request.user,
+                        )
+
+                    except Exception:
+
+                        logger.exception(
+                            "Failed to notify %s about payment "
+                            "%s for invoice %s",
+                            department,
+                            payment.receipt_number,
+                            invoice.invoice_number,
+                        )
+
+                # --------------------------------------
+                # SUCCESS MESSAGE
+                # --------------------------------------
 
                 messages.success(
                     request,
                     (
                         f"Payment of UGX "
                         f"{payment.amount:,.2f} "
-                        f"received successfully."
+                        f"received successfully. "
+                        f"Receipt: {payment.receipt_number}."
                     )
                 )
 
@@ -455,9 +572,10 @@ def record_payment(request, invoice_id):
 
     else:
 
-        # --------------------------------------------------
-        # Automatically fill the outstanding balance
-        # --------------------------------------------------
+        # ----------------------------------------------
+        # AUTOMATICALLY FILL OUTSTANDING BALANCE
+        # ----------------------------------------------
+
         form = PaymentForm(
             invoice=invoice,
             initial={
@@ -475,7 +593,6 @@ def record_payment(request, invoice_id):
             "balance": balance,
         }
     )
-
 
 @login_required
 def payment_list(request):

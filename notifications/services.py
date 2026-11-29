@@ -8,10 +8,7 @@ from django.db import transaction
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 
-from .models import (
-    Notification,
-    NotificationRecipient
-)
+from .models import Notification, NotificationRecipient
 
 
 logger = logging.getLogger(__name__)
@@ -19,11 +16,14 @@ logger = logging.getLogger(__name__)
 User = get_user_model()
 
 
-# =====================================================
-# BROADCAST NOTIFICATION TO EACH RECIPIENT
-# =====================================================
-
 def broadcast_notification(notification_id, recipient_ids):
+    """
+    Broadcast a saved notification to each intended recipient.
+
+    NotificationRecipient.id is used as the notification ID
+    because read operations are performed on that record.
+    """
+
     channel_layer = get_channel_layer()
 
     if channel_layer is None:
@@ -40,24 +40,29 @@ def broadcast_notification(notification_id, recipient_ids):
     )
 
     for record in recipient_records:
+
         notification = record.notification
+
+        payload = {
+            "id": record.id,
+            "title": notification.title,
+            "message": notification.message,
+            "type": notification.notification_type,
+            "notification_type": notification.notification_type,
+            "source_module": notification.source_module,
+            "target_module": notification.target_module,
+            "reference_id": notification.reference_id,
+            "url": notification.url,
+            "is_read": record.is_read,
+            "created_at": record.created_at.isoformat(),
+        }
 
         try:
             async_to_sync(channel_layer.group_send)(
                 f"notifications_user_{record.recipient_id}",
                 {
                     "type": "notification.message",
-                    "notification": {
-                        # Must be NotificationRecipient.id
-                        "id": record.id,
-                        "title": notification.title,
-                        "message": notification.message,
-                        "type": notification.notification_type,
-                        "source_module": notification.source_module,
-                        "reference_id": notification.reference_id,
-                        "url": notification.url,
-                        "created_at": notification.created_at.isoformat(),
-                    }
+                    "notification": payload
                 }
             )
 
@@ -68,10 +73,6 @@ def broadcast_notification(notification_id, recipient_ids):
             )
 
 
-# =====================================================
-# CENTRAL NOTIFICATION FUNCTION
-# =====================================================
-
 def send_notification(
     title,
     message,
@@ -80,36 +81,42 @@ def send_notification(
     recipient=None,
     recipients=None,
     source_module="",
+    target_module=None,
     reference_id=None,
     url="",
     sender=None
 ):
     """
-    CENTRAL NOTIFICATION FUNCTION FOR THE ENTIRE HMS.
+    Central notification service.
 
     Supports:
-        - Department notifications
-        - Individual user notifications
-        - Multiple user notifications
-        - Database storage
-        - Real-time WebSocket broadcasting
+        - Department notifications using Django Groups.
+        - Individual user notifications.
+        - Multiple user notifications.
+        - Department-specific routing.
+        - Database persistence.
+        - Real-time WebSocket delivery.
 
-    Department notifications use Django Groups.
-    The department argument must match a Django Group name.
+    Backward compatibility:
+        Existing calls using department="LABORATORY"
+        continue to work. When target_module is omitted,
+        the department becomes the target module.
     """
 
     users = {}
 
-    # =================================================
-    # 1. FIND DEPARTMENT USERS
-    # =================================================
+    department_name = ""
+
+    # -------------------------------------------------
+    # 1. RESOLVE DEPARTMENT USERS
+    # -------------------------------------------------
 
     if department:
 
         if isinstance(department, Group):
-            department_name = department.name
+            department_name = department.name.strip().upper()
         else:
-            department_name = str(department).strip()
+            department_name = str(department).strip().upper()
 
         department_group = Group.objects.filter(
             name__iexact=department_name
@@ -126,22 +133,21 @@ def send_notification(
                 users[user.id] = user
 
         else:
-
             logger.warning(
                 "Department group '%s' does not exist.",
                 department_name
             )
 
-    # =================================================
-    # 2. ADD INDIVIDUAL USER
-    # =================================================
+    # -------------------------------------------------
+    # 2. ADD INDIVIDUAL RECIPIENT
+    # -------------------------------------------------
 
     if recipient and recipient.is_active:
         users[recipient.id] = recipient
 
-    # =================================================
-    # 3. ADD MULTIPLE USERS
-    # =================================================
+    # -------------------------------------------------
+    # 3. ADD MULTIPLE RECIPIENTS
+    # -------------------------------------------------
 
     if recipients:
 
@@ -150,9 +156,9 @@ def send_notification(
             if user and user.is_active:
                 users[user.id] = user
 
-    # =================================================
-    # 4. CHECK RECIPIENTS
-    # =================================================
+    # -------------------------------------------------
+    # 4. VALIDATE RECIPIENTS
+    # -------------------------------------------------
 
     if not users:
 
@@ -163,36 +169,44 @@ def send_notification(
 
         return None
 
-    # =================================================
-    # 5. SAVE NOTIFICATION AND RECIPIENT RECORDS
-    # =================================================
+    # -------------------------------------------------
+    # 5. DETERMINE TARGET MODULE
+    # -------------------------------------------------
+
+    if target_module is not None:
+        resolved_target_module = str(target_module).strip().upper()
+
+    elif department_name:
+        # Preserves existing department notification calls.
+        resolved_target_module = department_name
+
+    else:
+        # Direct-recipient calls should specify their target
+        # module explicitly when department routing is required.
+        resolved_target_module = ""
+
+    # -------------------------------------------------
+    # 6. SAVE NOTIFICATION AND RECIPIENTS
+    # -------------------------------------------------
 
     with transaction.atomic():
 
         notification = Notification.objects.create(
-
             title=title,
-
             message=message,
-
             notification_type=notification_type,
-
-            source_module=source_module,
-
+            source_module=str(source_module or "").strip().upper(),
+            target_module=resolved_target_module,
             reference_id=reference_id,
-
             url=url,
-
             sender=sender
         )
 
         recipient_records = [
-
             NotificationRecipient(
                 notification=notification,
                 recipient=user
             )
-
             for user in users.values()
         ]
 
@@ -202,15 +216,10 @@ def send_notification(
 
         recipient_ids = list(users.keys())
 
-        # =============================================
-        # 6. BROADCAST ONLY AFTER DATABASE COMMIT
-        # =============================================
-
+        # Broadcast only after the transaction commits.
         transaction.on_commit(
-
             lambda notification_id=notification.id,
                    ids=recipient_ids:
-
                 broadcast_notification(
                     notification_id,
                     ids
