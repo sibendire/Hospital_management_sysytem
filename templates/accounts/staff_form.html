@@ -1,0 +1,845 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {{ page_title }} | MediCare HMS
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .staff-form-page {
+        max-width: 1150px;
+        margin: 0 auto;
+        padding: 25px 20px 45px;
+        color: #343a40;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .page-heading h2 {
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0 0 6px;
+        color: #161616;
+    }
+
+    .page-heading p {
+        margin: 0;
+        color: #6f7378;
+        font-size: 14px;
+    }
+
+    .breadcrumb-text {
+        font-size: 13px;
+        color: #6c757d;
+        margin-bottom: 18px;
+    }
+
+    .breadcrumb-text a {
+        color: #0f62fe;
+        text-decoration: none;
+    }
+
+    .breadcrumb-text a:hover {
+        text-decoration: underline;
+    }
+
+    .form-card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        margin-bottom: 22px;
+        overflow: hidden;
+    }
+
+    .form-card-header {
+        padding: 18px 22px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .section-icon {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border-radius: 9px;
+        background: #e8f0ff;
+        color: #0f62fe;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+    }
+
+    .form-card-header h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .form-card-header p {
+        font-size: 12px;
+        color: #6c757d;
+        margin: 4px 0 0;
+    }
+
+    .form-card-body {
+        padding: 24px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .form-group {
+        min-width: 0;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #343a40;
+        margin-bottom: 8px;
+    }
+
+    .required-mark {
+        color: #dc3545;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        background: #fff;
+        color: #343a40;
+        font-size: 14px;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #0f62fe;
+        box-shadow: 0 0 0 3px rgba(15, 98, 254, .12);
+    }
+
+    .form-group input:disabled {
+        background: #f4f4f4;
+        cursor: not-allowed;
+    }
+
+    .field-help {
+        display: block;
+        margin-top: 6px;
+        color: #777;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .field-error {
+        display: block;
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 6px;
+        line-height: 1.5;
+    }
+
+    .form-group.has-error input,
+    .form-group.has-error select,
+    .form-group.has-error textarea {
+        border-color: #dc3545;
+    }
+
+    .alert-errors {
+        background: #fff1f0;
+        border: 1px solid #ffccc7;
+        color: #a8071a;
+        border-radius: 7px;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+
+    .alert-errors strong {
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .alert-errors ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+    }
+
+    .alert-errors li {
+        margin-bottom: 5px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        padding-top: 15px;
+        flex-wrap: wrap;
+    }
+
+    .btn-cancel {
+        padding: 11px 20px;
+        background: #fff;
+        color: #343a40;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .btn-submit {
+        padding: 11px 23px;
+        background: #0f62fe;
+        color: white;
+        border: 1px solid #0f62fe;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-submit:hover {
+        background: #0043ce;
+    }
+
+    .btn-cancel:hover {
+        background: #f4f4f4;
+        color: #161616;
+    }
+
+    .form-footer-note {
+        color: #777;
+        font-size: 12px;
+        margin-top: 12px;
+    }
+
+    @media (max-width: 700px) {
+        .staff-form-page {
+            padding: 18px 10px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full-width {
+            grid-column: auto;
+        }
+
+        .form-card-body {
+            padding: 17px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .btn-submit,
+        .btn-cancel {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="staff-form-page">
+
+    <!-- BREADCRUMB -->
+
+    <div class="breadcrumb-text">
+
+        <a href="{% url 'accounts:dashboard' %}">
+            Dashboard
+        </a>
+
+        /
+
+        <a href="{% url 'accounts:staff_list' %}">
+            Staff Management
+        </a>
+
+        /
+
+        {{ page_title }}
+
+    </div>
+
+
+    <!-- PAGE HEADING -->
+
+    <div class="page-heading">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-person-vcard text-primary"></i>
+                {{ page_title }}
+            </h2>
+
+            <p>
+                Manage hospital workforce information and staff access.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAIN STAFF FORM -->
+
+    <form method="POST" novalidate>
+
+        {% csrf_token %}
+
+
+        <!-- =====================================
+             CREATE STAFF
+        ====================================== -->
+
+        {% if is_create %}
+
+
+            <!-- ERROR SUMMARY -->
+
+            {% if form.errors %}
+
+                <div class="alert-errors">
+
+                    <strong>
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Please correct the following errors:
+                    </strong>
+
+                    {% for field in form %}
+
+                        {% for error in field.errors %}
+
+                            <div class="field-error">
+                                <strong>{{ field.label }}:</strong>
+                                {{ error }}
+                            </div>
+
+                        {% endfor %}
+
+                    {% endfor %}
+
+                    {% for error in form.non_field_errors %}
+
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- PERSONAL INFORMATION -->
+
+            <div class="form-card">
+
+                <div class="form-card-header">
+
+                    <div class="section-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <div>
+                        <h5>Personal Information</h5>
+                        <p>Staff member's personal details</p>
+                    </div>
+
+                </div>
+
+                <div class="form-card-body">
+
+                    <div class="form-grid">
+
+                        {% for field in form %}
+
+                            {% if field.name == "first_name" or field.name == "last_name" %}
+
+                                <div class="form-group {% if field.errors %}has-error{% endif %}">
+
+                                    <label for="{{ field.id_for_label }}">
+
+                                        {{ field.label }}
+
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                        <small class="field-help">
+                                            {{ field.help_text }}
+                                        </small>
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+                                        <small class="field-error">
+                                            {{ error }}
+                                        </small>
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACCOUNT INFORMATION -->
+
+            <div class="form-card">
+
+                <div class="form-card-header">
+
+                    <div class="section-icon">
+                        <i class="bi bi-person-lock"></i>
+                    </div>
+
+                    <div>
+                        <h5>Account Information</h5>
+                        <p>Staff login and authentication details</p>
+                    </div>
+
+                </div>
+
+                <div class="form-card-body">
+
+                    <div class="form-grid">
+
+                        {% for field in form %}
+
+                            {% if field.name == "username" or field.name == "email" or field.name == "password1" or field.name == "password2" %}
+
+                                <div class="form-group {% if field.errors %}has-error{% endif %}">
+
+                                    <label for="{{ field.id_for_label }}">
+
+                                        {{ field.label }}
+
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                        <small class="field-help">
+                                            {{ field.help_text }}
+                                        </small>
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+                                        <small class="field-error">
+                                            {{ error }}
+                                        </small>
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- EMPLOYMENT INFORMATION -->
+
+            <div class="form-card">
+
+                <div class="form-card-header">
+
+                    <div class="section-icon">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+
+                    <div>
+                        <h5>Employment Information</h5>
+                        <p>Official hospital employment and department assignment</p>
+                    </div>
+
+                </div>
+
+                <div class="form-card-body">
+
+                    <div class="form-grid">
+
+                        {% for field in form %}
+
+                            {% if field.name == "employee_number" or field.name == "job_title" or field.name == "department" or field.name == "role" %}
+
+                                <div class="form-group {% if field.errors %}has-error{% endif %}">
+
+                                    <label for="{{ field.id_for_label }}">
+
+                                        {{ field.label }}
+
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                        <small class="field-help">
+                                            {{ field.help_text }}
+                                        </small>
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+                                        <small class="field-error">
+                                            {{ error }}
+                                        </small>
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CONTACT INFORMATION -->
+
+            <div class="form-card">
+
+                <div class="form-card-header">
+
+                    <div class="section-icon">
+                        <i class="bi bi-telephone"></i>
+                    </div>
+
+                    <div>
+                        <h5>Contact Information</h5>
+                        <p>Official staff contact details</p>
+                    </div>
+
+                </div>
+
+                <div class="form-card-body">
+
+                    <div class="form-grid">
+
+                        {% for field in form %}
+
+                            {% if field.name == "phone_number" %}
+
+                                <div class="form-group {% if field.errors %}has-error{% endif %}">
+
+                                    <label for="{{ field.id_for_label }}">
+
+                                        {{ field.label }}
+
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                        <small class="field-help">
+                                            {{ field.help_text }}
+                                        </small>
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+                                        <small class="field-error">
+                                            {{ error }}
+                                        </small>
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        {% else %}
+
+
+            <!-- =====================================
+                 UPDATE STAFF
+            ====================================== -->
+
+
+            <!-- ACCOUNT INFORMATION -->
+
+            <div class="form-card">
+
+                <div class="form-card-header">
+
+                    <div class="section-icon">
+                        <i class="bi bi-person-lock"></i>
+                    </div>
+
+                    <div>
+                        <h5>Account Information</h5>
+                        <p>Update the staff member's login information</p>
+                    </div>
+
+                </div>
+
+                <div class="form-card-body">
+
+                    <div class="form-grid">
+
+                        {% for field in user_form %}
+
+                            <div class="form-group {% if field.errors %}has-error{% endif %}">
+
+                                <label for="{{ field.id_for_label }}">
+
+                                    {{ field.label }}
+
+                                    {% if field.field.required %}
+                                        <span class="required-mark">*</span>
+                                    {% endif %}
+
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small class="field-help">
+                                        {{ field.help_text }}
+                                    </small>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <small class="field-error">
+                                        {{ error }}
+                                    </small>
+                                {% endfor %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% for error in user_form.non_field_errors %}
+                        <small class="field-error">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- EMPLOYMENT INFORMATION -->
+
+            <div class="form-card">
+
+                <div class="form-card-header">
+
+                    <div class="section-icon">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+
+                    <div>
+                        <h5>Employment Information</h5>
+                        <p>Update professional and employment details</p>
+                    </div>
+
+                </div>
+
+                <div class="form-card-body">
+
+                    <div class="form-grid">
+
+                        {% for field in profile_form %}
+
+                            <div class="form-group {% if field.errors %}has-error{% endif %}">
+
+                                <label for="{{ field.id_for_label }}">
+
+                                    {{ field.label }}
+
+                                    {% if field.field.required %}
+                                        <span class="required-mark">*</span>
+                                    {% endif %}
+
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small class="field-help">
+                                        {{ field.help_text }}
+                                    </small>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <small class="field-error">
+                                        {{ error }}
+                                    </small>
+                                {% endfor %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% for error in profile_form.non_field_errors %}
+                        <small class="field-error">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- UPDATE ERROR SUMMARY -->
+
+            {% if user_form.errors or profile_form.errors %}
+
+                <div class="alert-errors">
+
+                    <strong>
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Please correct the following errors.
+                    </strong>
+
+                    {% for error in user_form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+
+                    {% for error in profile_form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+
+        <!-- FORM ACTIONS -->
+
+        <div class="form-actions">
+
+            <a
+                href="{% url 'accounts:staff_list' %}"
+                class="btn-cancel"
+            >
+
+                <i class="bi bi-x-circle"></i>
+                Cancel
+
+            </a>
+
+            <button type="submit" class="btn-submit">
+
+                {% if is_create %}
+
+                    <i class="bi bi-person-plus"></i>
+                    Register Staff Member
+
+                {% else %}
+
+                    <i class="bi bi-save"></i>
+                    Save Changes
+
+                {% endif %}
+
+            </button>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="form-footer-note">
+
+            <i class="bi bi-shield-check"></i>
+
+            Staff account information is managed according to
+            MediCare HMS access-control policies.
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

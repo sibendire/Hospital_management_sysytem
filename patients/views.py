@@ -18,7 +18,7 @@ def add_patient(request):
 
             form.save()
 
-            return redirect("patient_list")
+            return redirect("patients:patient_list")
 
     else:
 

@@ -148,7 +148,7 @@
             <p>Manage hospital patient invoices.</p>
         </div>
 
-        <a href="{% url 'create_invoice' %}" class="btn btn-primary">
+        <a href="{% url 'billing:create_invoice' %}" class="btn btn-primary">
             + Create Invoice
         </a>
     </div>
@@ -218,7 +218,7 @@
                         <td>
                             <a
                                 class="invoice-link"
-                                href="{% url 'invoice_detail' invoice.id %}"
+                                href="{% url 'billing:invoice_detail' invoice.id %}"
                             >
                                 {{ invoice.invoice_number }}
                             </a>

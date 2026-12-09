@@ -1927,7 +1927,7 @@
                                 {% if invoice %}
 
                                     <a
-                                        href="{% url 'invoice_detail' invoice.id %}"
+                                        href="{% url 'billing:invoice_detail' invoice.id %}"
                                         class="ms-1"
                                     >
 
@@ -2144,7 +2144,7 @@
                         <div class="d-flex gap-2 flex-wrap">
 
                             <a
-                                href="{% url 'invoice_detail' invoice.id %}"
+                                href="{% url 'billing:invoice_detail' invoice.id %}"
                                 class="btn btn-outline-primary"
                             >
 
@@ -2158,7 +2158,7 @@
                             <!-- {% if invoice.balance > 0 %}
 
                                 <a
-                                    href="{% url 'record_payment' invoice.id %}"
+                                    href="{% url 'billing:record_payment' invoice.id %}"
                                     class="btn btn-success"
                                 >
 

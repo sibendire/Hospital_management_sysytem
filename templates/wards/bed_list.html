@@ -1,0 +1,221 @@
+
+{% extends "wards/base_wards.html" %}
+
+{% block title %}Bed Register{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="breadcrumb mb-2">
+            <span>Hospital operations</span> /
+            <span>Bed management</span>
+        </div>
+
+        <h1>Bed management</h1>
+
+        <p>
+            Register physical beds and monitor their availability,
+            occupancy and maintenance status.
+        </p>
+    </div>
+
+    <div class="heading-actions">
+
+        <div class="dropdown">
+
+            <button
+                class="btn btn-primary dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+            >
+                <i class="bi bi-plus-lg me-1"></i>
+                Register a bed
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+
+                {% for ward in wards %}
+
+                    <li>
+                        <a
+                            class="dropdown-item"
+                            href="{% url 'wards:bed_register' ward_id=ward.pk %}"
+                        >
+                            <i class="bi bi-hospital me-2"></i>
+                            {{ ward.name }}
+                        </a>
+                    </li>
+
+                {% empty %}
+
+                    <li>
+                        <span class="dropdown-item text-muted">
+                            No active wards available
+                        </span>
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="mc-card p-3">
+            <div class="text-muted small">Total beds</div>
+            <h3>{{ total_beds }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="mc-card p-3">
+            <div class="text-muted small">Available</div>
+            <h3 class="text-success">{{ available_beds }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="mc-card p-3">
+            <div class="text-muted small">Occupied</div>
+            <h3 class="text-primary">{{ occupied_beds }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="mc-card p-3">
+            <div class="text-muted small">Maintenance</div>
+            <h3 class="text-warning">{{ maintenance_beds }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<section class="mc-card">
+
+    <div class="mc-card-header">
+        <h2>Registered beds</h2>
+    </div>
+
+    <div class="p-3 border-bottom">
+
+        <form method="get" class="row g-2 align-items-end">
+
+            <div class="col-md-4">
+                <label for="ward" class="form-label">Ward</label>
+
+                <select name="ward" id="ward" class="form-select">
+                    <option value="">All wards</option>
+
+                    {% for ward in wards %}
+                        <option value="{{ ward.pk }}"
+                            {% if selected_ward == ward.pk|stringformat:"s" %}
+                                selected
+                            {% endif %}>
+                            {{ ward.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label for="status" class="form-label">Bed status</label>
+
+                <select name="status" id="status" class="form-select">
+                    <option value="">All statuses</option>
+
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}"
+                            {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-auto">
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-funnel me-1"></i>Filter
+                </button>
+            </div>
+
+            <div class="col-auto">
+                <a href="{% url 'wards:bed_list' %}"
+                   class="btn btn-outline-secondary">
+                    Clear
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Bed number</th>
+                    <th>Ward</th>
+                    <th>Bed type</th>
+                    <th>Status</th>
+                    <th>Registered</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for bed in beds %}
+                    <tr>
+                        <td><strong>{{ bed.bed_number }}</strong></td>
+                        <td>{{ bed.ward.name }}</td>
+                        <td>{{ bed.bed_type }}</td>
+
+                        <td>
+                            {% if bed.status == "AVAILABLE" %}
+                                <span class="badge text-bg-success">Available</span>
+                            {% elif bed.status == "OCCUPIED" %}
+                                <span class="badge text-bg-primary">Occupied</span>
+                            {% else %}
+                                <span class="badge text-bg-warning">Maintenance</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ bed.created_at|date:"d M Y" }}</td>
+
+                        <td>
+                            <a href="{% url 'wards:bed_edit' bed.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+                                Edit details
+                            </a>
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="bi bi-hospital"></i>
+                                <p class="mb-0">No beds have been registered yet.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "wards/base_wards.html" %}
+{% block title %}Clinical Discharge{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Clinical discharge</h1><p>{{ admission.patient }} · {{ admission.ward }} / Bed {{ admission.bed.bed_number }}</p></div><a class="btn btn-outline-secondary" href="{% url 'wards:admission_detail' admission.pk %}">Back to admission</a></div>
+<section class="mc-card"><div class="mc-card-header"><h2>Discharge documentation</h2></div><div class="mc-card-body">
+ <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i>Confirm that the discharge is clinically authorized and the discharge plan is documented. Clinical discharge and financial clearance are separate processes; outstanding balances must not delay clinically authorized discharge.</div>
+ <form method="post" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+ <div class="row g-3">{% for field in form %}<div class="col-md-{% if field.name == 'clinical_summary' or field.name == 'treatment_given' or field.name == 'medication_instructions' or field.name == 'follow_up_instructions' %}12{% else %}6{% endif %}">
+  <label class="form-label {% if field.field.required %}required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="help-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+ </div>{% endfor %}</div>
+ <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-light" href="{% url 'wards:admission_detail' admission.pk %}">Cancel</a><button class="btn btn-primary" type="submit" onclick="return confirm('Confirm clinical discharge and release the allocated bed?');">Complete clinical discharge</button></div>
+ </form>
+</div></section>
+{% endblock %}

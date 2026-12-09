@@ -1,0 +1,393 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.department-detail-page {
+    padding: 24px;
+}
+
+.department-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.department-detail-header h2 {
+    margin: 0 0 6px;
+}
+
+.department-detail-header p {
+    margin: 0;
+    color: #6f6f6f;
+}
+
+.department-detail-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.department-detail-actions a,
+.department-detail-actions button {
+    padding: 10px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    border: 0;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.department-edit {
+    background: #0f62fe;
+    color: white;
+}
+
+.department-status-button {
+    background: #e0e0e0;
+    color: #161616;
+}
+
+.department-detail-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.department-information {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.department-information label {
+    display: block;
+    color: #6f6f6f;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.department-information strong {
+    font-size: 15px;
+}
+
+.department-code-display {
+    font-family: monospace;
+    background: #f4f4f4;
+    padding: 5px 9px;
+    border-radius: 4px;
+}
+
+.department-detail-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.department-detail-status.active {
+    color: #0e6027;
+    background: #defbe6;
+}
+
+.department-detail-status.inactive {
+    color: #a2191f;
+    background: #fff1f1;
+}
+
+.department-section {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 22px;
+}
+
+.department-section-header {
+    padding: 17px 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.department-section-header h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.department-assignment-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.department-assignment-table th,
+.department-assignment-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #e0e0e0;
+    text-align: left;
+}
+
+.department-assignment-table th {
+    background: #f4f4f4;
+    color: #525252;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.department-table-scroll {
+    overflow-x: auto;
+}
+
+.department-empty {
+    padding: 25px;
+    text-align: center;
+    color: #6f6f6f;
+}
+
+@media(max-width: 650px) {
+    .department-detail-page {
+        padding: 14px;
+    }
+
+    .department-information {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="department-detail-page">
+
+    <div class="department-detail-header">
+
+        <div>
+            <h2>{{ department.name }}</h2>
+            <p>Department information and staff assignments</p>
+        </div>
+
+        <div class="department-detail-actions">
+
+            <a
+                href="{% url 'accounts:department_update' department.id %}"
+                class="department-edit">
+                <i class="bi bi-pencil"></i>
+                Edit Department
+            </a>
+
+            <form
+                method="POST"
+                action="{% url 'accounts:toggle_department_status' department.id %}"
+                onsubmit="return confirm('Are you sure you want to change this department status?');">
+
+                {% csrf_token %}
+
+                <button type="submit" class="department-status-button">
+
+                    {% if department.is_active %}
+                        Deactivate Department
+                    {% else %}
+                        Activate Department
+                    {% endif %}
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="department-detail-card">
+
+        <div class="department-information">
+
+            <div>
+                <label>Department Name</label>
+                <strong>{{ department.name }}</strong>
+            </div>
+
+            <div>
+                <label>Department Code</label>
+                <strong class="department-code-display">
+                    {{ department.code }}
+                </strong>
+            </div>
+
+            <div>
+                <label>Status</label>
+
+                {% if department.is_active %}
+                    <span class="department-detail-status active">
+                        Active
+                    </span>
+                {% else %}
+                    <span class="department-detail-status inactive">
+                        Inactive
+                    </span>
+                {% endif %}
+            </div>
+
+            <div>
+                <label>Date Registered</label>
+                <strong>
+                    {{ department.created_at|date:"d M Y, H:i" }}
+                </strong>
+            </div>
+
+            <div>
+                <label>Last Updated</label>
+                <strong>
+                    {{ department.updated_at|date:"d M Y, H:i" }}
+                </strong>
+            </div>
+
+            <div>
+                <label>Active Assignments</label>
+                <strong>{{ active_assignments.count }}</strong>
+            </div>
+
+        </div>
+
+        <hr style="border:0;border-top:1px solid #e0e0e0;margin:22px 0;">
+
+        <label style="color:#6f6f6f;font-size:12px;">
+            DESCRIPTION
+        </label>
+
+        <p>
+            {{ department.description|default:"No description provided."|linebreaksbr }}
+        </p>
+
+    </div>
+
+    <div class="department-section">
+
+        <div class="department-section-header">
+            <h3>Active Staff Assignments</h3>
+        </div>
+
+        <div class="department-table-scroll">
+
+            <table class="department-assignment-table">
+
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Employee Number</th>
+                        <th>Job Title</th>
+                        <th>Department Role</th>
+                        <th>Assigned Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for assignment in active_assignments %}
+
+                        <tr>
+                            <td>
+                                {{ assignment.staff.full_name }}
+                            </td>
+
+                            <td>
+                                {{ assignment.staff.employee_number|default:"—" }}
+                            </td>
+
+                            <td>
+                                {{ assignment.staff.job_title|default:"—" }}
+                            </td>
+
+                            <td>
+                                {{ assignment.get_role_display }}
+                            </td>
+
+                            <td>
+                                {{ assignment.assigned_at|date:"d M Y" }}
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5">
+                                <div class="department-empty">
+                                    No active staff assignments.
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="department-section">
+
+        <div class="department-section-header">
+            <h3>Inactive Assignment History</h3>
+        </div>
+
+        <div class="department-table-scroll">
+
+            <table class="department-assignment-table">
+
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Employee Number</th>
+                        <th>Department Role</th>
+                        <th>Originally Assigned</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for assignment in inactive_assignments %}
+
+                        <tr>
+                            <td>{{ assignment.staff.full_name }}</td>
+
+                            <td>
+                                {{ assignment.staff.employee_number|default:"—" }}
+                            </td>
+
+                            <td>{{ assignment.get_role_display }}</td>
+
+                            <td>
+                                {{ assignment.assigned_at|date:"d M Y" }}
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="4">
+                                <div class="department-empty">
+                                    No inactive assignments recorded.
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -8,67 +8,51 @@ from django.conf.urls.static import static
 
 urlpatterns = [
 
-    # =====================================================
     # ADMIN
-    # =====================================================
-
     path("admin/", admin.site.urls),
 
-    # =====================================================
     # ACCOUNTS
-    # =====================================================
+    path("", include("accounts.urls", namespace="accounts")),
 
-    path("", include("accounts.urls")),
-
-    # =====================================================
     # PATIENTS
-    # =====================================================
+    path("", include("patients.urls", namespace="patients")),
 
-    path("", include("patients.urls")),
-
-    # =====================================================
     # LABORATORY
-    # =====================================================
+    path(
+        "laboratory/",
+        include("laboratory.urls", namespace="laboratory")
+    ),
 
-    path("laboratory/", include("laboratory.urls")),
-
-    # =====================================================
     # PHARMACY
-    # =====================================================
+    path(
+        "pharmacy/",
+        include("pharmacy.urls", namespace="pharmacy")
+    ),
 
-    path("pharmacy/", include("pharmacy.urls")),
-
-    # =====================================================
     # BILLING
-    # =====================================================
+    path(
+        "billing/",
+        include("billing.urls", namespace="billing")
+    ),
 
-    path("billing/", include("billing.urls")),
-
-    # =====================================================
     # WARDS
-    # =====================================================
+    path(
+        "wards/",
+        include("wards.urls", namespace="wards")
+    ),
 
-    path("wards/", include("wards.urls")),
-
-    # =====================================================
     # CONSULTATIONS
-    # =====================================================
+    path(
+        "consultations/",
+        include("consultations.urls", namespace="consultations")
+    ),
 
-    path("consultations/", include("consultations.urls")),
-
-    # =====================================================
     # NOTIFICATIONS
-    # =====================================================
-
     path("notifications/", include("notifications.urls")),
-
 ]
 
 
-# =========================================================
 # DEVELOPMENT STATIC AND MEDIA FILES
-# =========================================================
-
 if settings.DEBUG:
 
     urlpatterns += static(

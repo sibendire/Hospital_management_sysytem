@@ -1,0 +1,585 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Hospital Administration Dashboard | MediCare HMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-dashboard {
+        padding: 24px;
+        color: #161616;
+    }
+
+    .dashboard-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .dashboard-heading h1 {
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0 0 6px;
+    }
+
+    .dashboard-heading p {
+        color: #6f6f6f;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .dashboard-date {
+        color: #525252;
+        background: #f4f4f4;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .admin-welcome {
+        background: #0f62fe;
+        color: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .admin-welcome h2 {
+        font-size: 21px;
+        margin: 0 0 8px;
+        font-weight: 600;
+    }
+
+    .admin-welcome p {
+        margin: 0;
+        font-size: 14px;
+        opacity: .9;
+        line-height: 1.6;
+    }
+
+    .dashboard-section {
+        margin-bottom: 30px;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .section-heading h2 {
+        font-size: 18px;
+        font-weight: 650;
+        margin: 0;
+    }
+
+    .section-heading a {
+        color: #0f62fe;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .section-heading a:hover {
+        text-decoration: underline;
+    }
+
+    .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 16px;
+    }
+
+    .overview-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 20px;
+        min-height: 115px;
+    }
+
+    .overview-icon {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #edf5ff;
+        color: #0f62fe;
+        font-size: 22px;
+    }
+
+    .overview-card h3 {
+        font-size: 13px;
+        font-weight: 500;
+        color: #6f6f6f;
+        margin: 0 0 7px;
+    }
+
+    .overview-card strong {
+        font-size: 25px;
+        font-weight: 700;
+        color: #161616;
+    }
+
+    .module-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+    }
+
+    .module-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 19px;
+        text-decoration: none;
+        color: inherit;
+        transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+
+    .module-card:hover {
+        border-color: #0f62fe;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+        color: inherit;
+    }
+
+    .module-icon {
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #f4f4f4;
+        color: #0f62fe;
+        border-radius: 9px;
+        font-size: 20px;
+    }
+
+    .module-card h3 {
+        font-size: 15px;
+        font-weight: 650;
+        margin: 2px 0 6px;
+    }
+
+    .module-card p {
+        color: #6f6f6f;
+        font-size: 12px;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    .module-arrow {
+        margin-left: auto;
+        color: #8d8d8d;
+        font-size: 16px;
+    }
+
+    .dashboard-panel {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 17px 20px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .panel-header h3 {
+        font-size: 16px;
+        font-weight: 650;
+        margin: 0;
+    }
+
+    .panel-header a {
+        color: #0f62fe;
+        font-size: 13px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .patient-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 520px;
+    }
+
+    .patient-table th,
+    .patient-table td {
+        text-align: left;
+        padding: 14px 20px;
+        border-bottom: 1px solid #e0e0e0;
+        font-size: 13px;
+    }
+
+    .patient-table th {
+        background: #f4f4f4;
+        color: #525252;
+        font-weight: 600;
+    }
+
+    .patient-table td {
+        color: #393939;
+    }
+
+    .patient-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .patient-number {
+        color: #0f62fe;
+        font-weight: 600;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 20px;
+        color: #6f6f6f;
+        font-size: 13px;
+    }
+
+    .empty-state i {
+        display: block;
+        font-size: 30px;
+        margin-bottom: 10px;
+        color: #a8a8a8;
+    }
+
+    .admin-footer {
+        color: #8d8d8d;
+        text-align: center;
+        font-size: 12px;
+        padding: 15px 0 5px;
+    }
+
+    @media (max-width: 600px) {
+        .admin-dashboard {
+            padding: 15px;
+        }
+
+        .admin-welcome {
+            padding: 20px;
+        }
+
+        .dashboard-heading h1 {
+            font-size: 21px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="admin-dashboard">
+
+    <!-- Page heading -->
+    <div class="dashboard-heading">
+        <div>
+            <h1>Hospital Administration</h1>
+            <p>Overview of MediCare HMS hospital operations.</p>
+        </div>
+
+        <div class="dashboard-date">
+            <i class="bi bi-calendar3"></i>
+            Administration Dashboard
+        </div>
+    </div>
+
+
+    <!-- Welcome section -->
+    <div class="admin-welcome">
+        <h2>
+            Welcome, {{ request.user.get_full_name|default:request.user.username }}
+        </h2>
+
+        <p>
+            Manage hospital departments, staff, patient services and
+            clinical operations from one central administration workspace.
+        </p>
+    </div>
+
+
+    <!-- Hospital overview -->
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>Hospital Overview</h2>
+        </div>
+
+        <div class="overview-grid">
+
+            <div class="overview-card">
+                <div class="overview-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <div>
+                    <h3>Registered Patients</h3>
+                    <strong>{{ patient_count|default:0 }}</strong>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Hospital departments -->
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>Hospital Departments</h2>
+        </div>
+
+        <div class="module-grid">
+
+            <a href="{% url 'patients:patient_list' %}"
+               class="module-card">
+
+                <div class="module-icon">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+
+                <div>
+                    <h3>Patient Management</h3>
+                    <p>Register patients and manage patient records.</p>
+                </div>
+
+                <i class="bi bi-chevron-right module-arrow"></i>
+            </a>
+
+
+            <a href="{% url 'consultations:consultation_dashboard' %}"
+               class="module-card">
+
+                <div class="module-icon">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+
+                <div>
+                    <h3>Clinical Consultations</h3>
+                    <p>Manage doctor assessments, encounters and prescriptions.</p>
+                </div>
+
+                <i class="bi bi-chevron-right module-arrow"></i>
+            </a>
+
+
+            <a href="{% url 'laboratory:laboratory_dashboard' %}"
+               class="module-card">
+
+                <div class="module-icon">
+                    <i class="bi bi-eyedropper"></i>
+                </div>
+
+                <div>
+                    <h3>Laboratory</h3>
+                    <p>Manage laboratory requests, samples and test results.</p>
+                </div>
+
+                <i class="bi bi-chevron-right module-arrow"></i>
+            </a>
+
+
+            <a href="{% url 'pharmacy:pharmacy_dashboard' %}"
+               class="module-card">
+
+                <div class="module-icon">
+                    <i class="bi bi-capsule"></i>
+                </div>
+
+                <div>
+                    <h3>Pharmacy</h3>
+                    <p>Manage prescriptions, medicine dispensing and stock.</p>
+                </div>
+
+                <i class="bi bi-chevron-right module-arrow"></i>
+            </a>
+
+
+            <a href="{% url 'billing:billing_dashboard' %}"
+               class="module-card">
+
+                <div class="module-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+
+                <div>
+                    <h3>Billing and Payments</h3>
+                    <p>Manage invoices, patient charges and payments.</p>
+                </div>
+
+                <i class="bi bi-chevron-right module-arrow"></i>
+            </a>
+
+
+            <a href="{% url 'wards:dashboard' %}"
+               class="module-card">
+
+                <div class="module-icon">
+                    <i class="bi bi-hospital"></i>
+                </div>
+
+                <div>
+                    <h3>Ward Management</h3>
+                    <p>Manage ward operations and patient admissions.</p>
+                </div>
+
+                <i class="bi bi-chevron-right module-arrow"></i>
+            </a>
+
+        </div>
+    </section>
+
+
+    <!-- Administration tools -->
+    {% if perms.accounts.add_staffprofile or request.user.is_superuser %}
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>Administration and Staff Management</h2>
+        </div>
+
+        <div class="module-grid">
+
+            <a href="{% url 'accounts:staff_list' %}"
+               class="module-card">
+
+                <div class="module-icon">
+                    <i class="bi bi-person-lines-fill"></i>
+                </div>
+
+                <div>
+                    <h3>Staff Management</h3>
+                    <p>View staff accounts, departments and assignments.</p>
+                </div>
+
+                <i class="bi bi-chevron-right module-arrow"></i>
+            </a>
+
+
+            <a href="{% url 'accounts:staff_create' %}"
+               class="module-card">
+
+                <div class="module-icon">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+
+                <div>
+                    <h3>Register Staff</h3>
+                    <p>Create staff accounts and assign their departments.</p>
+                </div>
+
+                <i class="bi bi-chevron-right module-arrow"></i>
+            </a>
+
+        </div>
+    </section>
+
+    {% endif %}
+
+
+    <!-- Latest registered patients -->
+    <section class="dashboard-section">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h3>Recently Registered Patients</h3>
+
+                <a href="{% url 'patients:patient_list' %}">
+                    View all patients
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            {% if latest_patients %}
+
+            <div class="table-responsive">
+
+                <table class="patient-table">
+
+                    <thead>
+                        <tr>
+                            <th>Patient Number</th>
+                            <th>Patient Name</th>
+                            <th>Gender</th>
+                            <th>Date of Birth</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for patient in latest_patients %}
+
+                        <tr>
+                            <td class="patient-number">
+                                {{ patient.patient_number }}
+                            </td>
+
+                            <td>
+                                {{ patient.first_name }} {{ patient.last_name }}
+                            </td>
+
+                            <td>
+                                {{ patient.gender|default:"Not specified" }}
+                            </td>
+
+                            <td>
+                                {{ patient.date_of_birth|date:"d M Y"|default:"Not recorded" }}
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+                <i class="bi bi-people"></i>
+                No patient records are available yet.
+            </div>
+
+            {% endif %}
+
+        </div>
+    </section>
+
+
+    <div class="admin-footer">
+        MediCare HMS &copy; {% now "Y" %} — Hospital Administration
+    </div>
+
+</div>
+{% endblock %}

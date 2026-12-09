@@ -51,7 +51,7 @@
 </head>
 
 
-<body>
+<body data-notification-module="{% block notification_module %}{% endblock %}">
 
 <div class="app-shell">
 
@@ -406,18 +406,68 @@
 
                 <!-- ADMINISTRATION -->
 
-                <a
-                    href="#"
-                    class="nav-item"
-                >
+                <!-- {% if request.user.is_superuser or perms.accounts.add_staffprofile %}
+<a href="{% url 'accounts:staff_list' %}" class="nav-item">
 
-                    <i class="bi bi-gear"></i>
+    <i class="bi bi-people-gear"></i>
 
-                    <span>
-                        Administration
-                    </span>
+    <span>
+        Staff Management................................
+    </span> -->
 
-                </a>
+<!-- </a>
+
+    <a href="{% url 'accounts:logout' %}"
+       class="logout">
+
+        <span>🚪</span>
+        <span>Logout</span>
+
+    </a> -->
+
+{% endif %}
+
+<!-- STAFF MANAGEMENT -->
+
+{% if request.user.is_superuser or perms.accounts.add_staffprofile %}
+
+<a href="{% url 'accounts:staff_list' %}" class="nav-item">
+
+    <i class="bi bi-people-gear"></i>
+
+    <span>Staff Management</span>
+
+</a>
+<a href="{% url 'accounts:department_list' %}" class="nav-item">
+    <i class="bi bi-building"></i>
+    <span>Department Management</span>
+</a>
+{% endif %}
+
+
+<!-- LOGOUT: AVAILABLE TO ALL AUTHENTICATED USERS -->
+
+{% if request.user.is_authenticated %}
+
+<form
+    method="POST"
+    action="{% url 'accounts:logout' %}"
+    class="logout-form"
+>
+
+    {% csrf_token %}
+
+    <button type="submit" class="logout">
+
+        <i class="bi bi-box-arrow-right"></i>
+
+        <span>Logout</span>
+
+    </button>
+
+</form>
+
+{% endif %}
 
             </nav>
 

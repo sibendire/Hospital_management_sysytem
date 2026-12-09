@@ -1,0 +1,246 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.department-form-page {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 0 18px;
+}
+
+.department-form-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.department-form-header {
+    padding: 22px 25px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.department-form-header h2 {
+    margin: 0 0 7px;
+    font-size: 23px;
+}
+
+.department-form-header p {
+    color: #6f6f6f;
+    margin: 0;
+}
+
+.department-form-body {
+    padding: 25px;
+}
+
+.department-field {
+    margin-bottom: 22px;
+}
+
+.department-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.department-field input,
+.department-field textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #c6c6c6;
+    border-radius: 5px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.department-field input:focus,
+.department-field textarea:focus {
+    outline: 2px solid #0f62fe;
+    outline-offset: 1px;
+}
+
+.department-help {
+    display: block;
+    color: #6f6f6f;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.department-errors {
+    color: #da1e28;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.department-error-summary {
+    background: #fff1f1;
+    color: #a2191f;
+    border: 1px solid #ffb3b8;
+    padding: 12px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+.department-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 18px 25px;
+    background: #f4f4f4;
+    border-top: 1px solid #e0e0e0;
+}
+
+.department-form-footer a,
+.department-form-footer button {
+    padding: 11px 17px;
+    border-radius: 5px;
+    text-decoration: none;
+    border: 0;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.department-cancel {
+    background: #e0e0e0;
+    color: #161616;
+}
+
+.department-save {
+    background: #0f62fe;
+    color: white;
+}
+
+.department-save:hover {
+    background: #0043ce;
+}
+
+@media(max-width: 600px) {
+    .department-form-body {
+        padding: 18px;
+    }
+
+    .department-form-header {
+        padding: 18px;
+    }
+
+    .department-form-footer {
+        padding: 15px 18px;
+    }
+}
+</style>
+
+<div class="department-form-page">
+
+    <div class="department-form-card">
+
+        <div class="department-form-header">
+
+            <h2>{{ page_title }}</h2>
+
+            <p>
+                {% if is_create %}
+                    Enter the details of the new hospital department.
+                {% else %}
+                    Update the department's information.
+                {% endif %}
+            </p>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="department-form-body">
+
+                {% if form.non_field_errors %}
+                    <div class="department-error-summary">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="department-field">
+
+                    <label for="{{ form.name.id_for_label }}">
+                        Department Name *
+                    </label>
+
+                    {{ form.name }}
+
+                    {% for error in form.name.errors %}
+                        <div class="department-errors">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="department-field">
+
+                    <label for="{{ form.code.id_for_label }}">
+                        Department Code *
+                    </label>
+
+                    {{ form.code }}
+
+                    {% if form.code.help_text %}
+                        <span class="department-help">
+                            {{ form.code.help_text }}
+                        </span>
+                    {% endif %}
+
+                    {% for error in form.code.errors %}
+                        <div class="department-errors">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="department-field">
+
+                    <label for="{{ form.description.id_for_label }}">
+                        Department Description
+                    </label>
+
+                    {{ form.description }}
+
+                    {% for error in form.description.errors %}
+                        <div class="department-errors">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="department-form-footer">
+
+                <a
+                    href="{% url 'accounts:department_list' %}"
+                    class="department-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="department-save">
+                    {% if is_create %}
+                        Register Department
+                    {% else %}
+                        Save Changes
+                    {% endif %}
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

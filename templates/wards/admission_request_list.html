@@ -1,0 +1,187 @@
+
+{% extends "wards/base_wards.html" %}
+
+{% block title %}Admission Requests{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Admission requests</h1>
+        <p>Track clinical recommendations and admission decisions.</p>
+    </div>
+
+    <div class="heading-actions">
+        <a class="btn btn-primary"
+           href="{% url 'wards:admission_request_create' %}">
+            <i class="bi bi-plus-lg me-1"></i>
+            New request
+        </a>
+    </div>
+</div>
+
+<section class="mc-card">
+
+    <div class="mc-card-header">
+        <h2>Request register</h2>
+
+        <span class="text-muted small">
+            {{ admission_requests|length }} records
+        </span>
+    </div>
+
+    <!-- Request status filter -->
+    <div class="p-3 border-bottom">
+
+        <form method="get" class="row g-2 align-items-end">
+
+            <div class="col-md-4">
+                <label for="status" class="form-label">
+                    Filter by status
+                </label>
+
+                <select name="status"
+                        id="status"
+                        class="form-select">
+
+                    <option value="">All statuses</option>
+
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}"
+                            {% if selected_status == value %}
+                                selected
+                            {% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel me-1"></i>
+                    Filter
+                </button>
+            </div>
+
+            <div class="col-auto">
+                <a href="{% url 'wards:admission_request_list' %}"
+                   class="btn btn-outline-secondary">
+                    Clear
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Admission request table -->
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Recommended by</th>
+                    <th>Requested ward</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Requested</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in admission_requests %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ item.patient.get_full_name|default:item.patient }}
+                            </strong>
+
+                            <div class="small text-muted">
+                                {{ item.patient.patient_number }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ item.recommended_by.get_full_name|default:item.recommended_by }}
+                        </td>
+
+                        <td>
+                            {{ item.requested_ward|default:"Any suitable ward" }}
+                        </td>
+
+                        <td>
+                            {% if item.priority == "EMERGENCY" %}
+
+                                <span class="badge text-bg-danger">
+                                    Emergency
+                                </span>
+
+                            {% elif item.priority == "URGENT" %}
+
+                                <span class="badge text-bg-warning">
+                                    Urgent
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge text-bg-secondary">
+                                    {{ item.get_priority_display }}
+                                </span>
+
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="badge text-bg-light border text-dark">
+                                {{ item.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ item.requested_at|date:"d M Y, H:i" }}
+                        </td>
+
+                        <td>
+                            <a class="btn btn-sm btn-outline-primary"
+                               href="{% url 'wards:admission_request_detail' item.pk %}">
+                                Open
+                            </a>
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+
+                            <div class="empty-state">
+                                <i class="bi bi-inbox"></i>
+
+                                <p class="mb-0">
+                                    No admission requests found.
+                                </p>
+                            </div>
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

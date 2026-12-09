@@ -1633,7 +1633,42 @@ body {
 
 }
 
+.logout-form {
+    width: 100%;
+    margin: 0;
+}
 
+.logout {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 16px;
+
+    background: transparent;
+    border: none;
+
+    color: #dc3545;
+
+    font-size: 14px;
+    font-family: inherit;
+
+    text-decoration: none;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.logout:hover {
+    background: #fff1f1;
+    border-radius: 6px;
+}
+
+.logout:focus-visible {
+    outline: 2px solid #0f62fe;
+    outline-offset: 2px;
+}
         /* =====================================================
    HEADER NOTIFICATIONS
 ===================================================== */

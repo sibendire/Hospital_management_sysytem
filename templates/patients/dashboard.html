@@ -1,0 +1,549 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    MediCare HMS | Hospital Dashboard
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =========================================================
+   MEDICARE HMS - HOSPITAL DASHBOARD
+   Dashboard-specific styling only.
+   Header, sidebar and notifications are in base.html.
+========================================================= */
+
+/* PAGE HEADER */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.page-header h1 {
+    color: #172b4d;
+    font-size: 26px;
+    font-weight: 750;
+    letter-spacing: -0.7px;
+}
+
+.page-header p {
+    margin-top: 5px;
+    color: #758399;
+    font-size: 13px;
+}
+
+/* STATISTICS CARDS */
+
+.statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    position: relative;
+    min-height: 135px;
+    padding: 22px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e7ecf3;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(23, 43, 77, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(23, 43, 77, 0.07);
+}
+
+.stat-title {
+    color: #758399;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stat-number {
+    margin-top: 12px;
+    color: #172b4d;
+    font-size: 29px;
+    font-weight: 750;
+    letter-spacing: -1px;
+}
+
+.stat-icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #edf4ff;
+    color: #0f62fe;
+    font-size: 21px;
+}
+
+/* DASHBOARD CONTENT GRID */
+
+.content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+/* PANELS */
+
+.panel {
+    min-width: 0;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e7ecf3;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(23, 43, 77, 0.04);
+}
+
+.panel-header {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e7ecf3;
+}
+
+.panel-header h2 {
+    color: #172b4d;
+    font-size: 15px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.view-link {
+    color: #0f62fe;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.view-link:hover {
+    color: #0043ce;
+    text-decoration: underline;
+}
+
+/* RECENT PATIENTS TABLE */
+
+.panel table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.panel thead th {
+    padding: 14px 18px;
+    background: #f8fafd;
+    color: #7a879a;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-align: left;
+}
+
+.panel tbody td {
+    padding: 15px 18px;
+    border-top: 1px solid #edf0f5;
+    color: #58677d;
+    font-size: 12px;
+}
+
+.panel tbody tr {
+    transition: background 0.15s ease;
+}
+
+.panel tbody tr:hover {
+    background: #f9fbfe;
+}
+
+.patient-name {
+    color: #172b4d !important;
+    font-weight: 650;
+}
+
+.patient-number {
+    color: #0f62fe;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* PATIENT STATUS */
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.status-active {
+    background: #e8f7ee;
+    color: #198754;
+}
+
+.status-admitted {
+    background: #edf4ff;
+    color: #0f62fe;
+}
+
+/* QUICK ACTIONS */
+
+.quick-actions {
+    padding: 10px 18px;
+}
+
+.quick-action {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 8px;
+    border-bottom: 1px solid #edf0f5;
+    color: #26364b;
+    text-decoration: none;
+    transition: background 0.18s ease;
+}
+
+.quick-action:last-child {
+    border-bottom: none;
+}
+
+.quick-action:hover {
+    background: #f7faff;
+}
+
+.quick-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #edf4ff;
+    color: #0f62fe;
+    font-size: 18px;
+}
+
+.quick-action strong {
+    display: block;
+    color: #172b4d;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.quick-action span {
+    display: block;
+    margin-top: 3px;
+    color: #758399;
+    font-size: 11px;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+    .statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+    .page-header h1 {
+        font-size: 23px;
+    }
+
+    .content-grid {
+        gap: 14px;
+    }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 450px) {
+    .page-header h1 {
+        font-size: 21px;
+    }
+
+    .page-header p {
+        font-size: 11px;
+    }
+
+    .statistics {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat-card {
+        min-height: 115px;
+    }
+
+    .panel {
+        border-radius: 10px;
+    }
+
+    .panel table {
+        min-width: 580px;
+    }
+
+    .panel {
+        overflow-x: auto;
+    }
+
+    .panel-header {
+        min-width: 0;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Hospital Dashboard</h1>
+        <p>Overview of your hospital operations</p>
+    </div>
+</div>
+
+
+<!-- STATISTICS -->
+
+<section class="statistics">
+
+    <div class="stat-card">
+        <i class="bi bi-people stat-icon"></i>
+
+        <div class="stat-title">
+            Total Patients
+        </div>
+
+        <div class="stat-number">
+            {{ patients_count|default:"0" }}
+        </div>
+    </div>
+
+
+    <div class="stat-card">
+        <i class="bi bi-person-badge stat-icon"></i>
+
+        <div class="stat-title">
+            Doctors
+        </div>
+
+        <div class="stat-number">
+            0
+        </div>
+    </div>
+
+
+    <div class="stat-card">
+        <i class="bi bi-calendar-event stat-icon"></i>
+
+        <div class="stat-title">
+            Appointments
+        </div>
+
+        <div class="stat-number">
+            0
+        </div>
+    </div>
+
+
+    <div class="stat-card">
+        <i class="bi bi-hospital stat-icon"></i>
+
+        <div class="stat-title">
+            Available Beds
+        </div>
+
+        <div class="stat-number">
+            0
+        </div>
+    </div>
+
+</section>
+
+
+<!-- DASHBOARD CONTENT -->
+
+<section class="content-grid">
+
+    <!-- RECENT PATIENTS -->
+
+    <div class="panel">
+
+        <div class="panel-header">
+            <h2>Recent Patients</h2>
+
+            <a href="{% url 'patient_list' %}" class="view-link">
+                View all
+            </a>
+        </div>
+
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Patient Number</th>
+                    <th>Patient</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+
+            <tbody>
+
+                {% for patient in patients %}
+
+                <tr>
+                    <td>
+                        <span class="patient-number">
+                            {{ patient.patient_number }}
+                        </span>
+                    </td>
+
+                    <td class="patient-name">
+                        {{ patient.first_name }}
+                        {{ patient.last_name }}
+                    </td>
+
+                    <td>
+                        {{ patient.gender }}
+                    </td>
+
+                    <td>
+                        {{ patient.phone }}
+                    </td>
+
+                    <td>
+                        <span class="status status-active">
+                            Active
+                        </span>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5"
+                        style="text-align:center; padding:40px; color:#6f6f6f;">
+
+                        <i class="bi bi-people" style="font-size:35px;"></i>
+
+                        <div style="margin-top:10px;">
+                            No patients registered yet.
+                        </div>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <div class="panel">
+
+        <div class="panel-header">
+            <h2>Quick Actions</h2>
+        </div>
+
+
+        <div class="quick-actions">
+
+            <a href="{% url 'add_patient' %}" class="quick-action">
+
+                <div class="quick-icon">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+
+                <div>
+                    <strong>Register Patient</strong>
+                    <span>Create a new patient record</span>
+                </div>
+
+            </a>
+
+
+            <a href="{% url 'patient_list' %}" class="quick-action">
+
+                <div class="quick-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <div>
+                    <strong>Patient Records</strong>
+                    <span>Search and manage patients</span>
+                </div>
+
+            </a>
+
+
+            <a href="{% url 'wards:dashboard' %}" class="quick-action">
+
+                <div class="quick-icon">
+                    <i class="bi bi-hospital"></i>
+                </div>
+
+                <div>
+                    <strong>Ward Management</strong>
+                    <span>Manage wards and beds</span>
+                </div>
+
+            </a>
+
+
+            <a href="{% url 'pharmacy:pharmacy_dashboard' %}" class="quick-action">
+
+                <div class="quick-icon">
+                    <i class="bi bi-capsule"></i>
+                </div>
+
+                <div>
+                    <strong>Pharmacy</strong>
+                    <span>Manage medicines and prescriptions</span>
+                </div>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

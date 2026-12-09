@@ -1,0 +1,309 @@
+
+{% extends "wards/base_wards.html" %}
+
+{% block title %}Ward Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="breadcrumb mb-2">
+            <span>Hospital operations</span> /
+            <span>Wards</span>
+        </div>
+
+        <h1>Ward dashboard</h1>
+
+        <p>
+            Monitor bed capacity, current admissions and admission workflow.
+        </p>
+    </div>
+
+    <div class="heading-actions d-flex gap-2 flex-wrap">
+        <a
+            class="btn btn-outline-primary"
+            href="{% url 'wards:admission_request_list' %}"
+        >
+            <i class="bi bi-inbox me-1"></i>
+            Requests
+        </a>
+
+        <a
+            class="btn btn-primary"
+            href="{% url 'wards:admission_list' %}"
+        >
+            <i class="bi bi-person-vcard me-1"></i>
+            Inpatients
+        </a>
+
+        <a
+            class="btn btn-outline-primary"
+            href="{% url 'wards:bed_list' %}"
+        >
+            <i class="bi bi-grid-3x3-gap me-1"></i>
+            Bed management
+        </a>
+    </div>
+</div>
+
+
+<!-- Dashboard metrics -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-xl-3">
+        <div class="metric">
+            <div class="d-flex justify-content-between">
+                <span class="metric-label">Wards</span>
+                <i class="bi bi-hospital metric-icon"></i>
+            </div>
+
+            <div class="metric-value">
+                {{ total_wards|default:wards.count|default:"0" }}
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-xl-3">
+        <div class="metric">
+            <div class="d-flex justify-content-between">
+                <span class="metric-label">Total beds</span>
+                <i class="bi bi-grid-3x3-gap metric-icon"></i>
+            </div>
+
+            <div class="metric-value">
+                {{ total_beds|default:"0" }}
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-xl-3">
+        <div class="metric">
+            <div class="d-flex justify-content-between">
+                <span class="metric-label">Occupied beds</span>
+                <i class="bi bi-person-fill metric-icon"></i>
+            </div>
+
+            <div class="metric-value">
+                {{ occupied_beds|default:"0" }}
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-xl-3">
+        <div class="metric">
+            <div class="d-flex justify-content-between">
+                <span class="metric-label">Available beds</span>
+                <i class="bi bi-check2-circle metric-icon"></i>
+            </div>
+
+            <div class="metric-value">
+                {{ available_beds|default:"0" }}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Main dashboard content -->
+
+<div class="row g-3">
+
+    <div class="col-xl-8">
+
+        <section class="mc-card">
+
+            <div class="mc-card-header">
+                <h2>Ward capacity</h2>
+
+                <span class="text-muted small">
+                    Live figures from ward records
+                </span>
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Ward</th>
+                            <th>Type</th>
+                            <th>Beds</th>
+                            <th>Occupied</th>
+                            <th>Available</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for ward in wards %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>{{ ward.name }}</strong>
+
+                                    <div class="small text-muted">
+                                        {{ ward.location|default:"Location not specified" }}
+                                    </div>
+                                </td>
+
+
+                                <td>
+                                    {{ ward.get_ward_type_display|default:ward.ward_type }}
+                                </td>
+
+
+                                <td>
+                                    {{ ward.total_beds }}
+                                </td>
+
+
+                                <td>
+                                    {{ ward.occupied_beds }}
+                                </td>
+
+
+                                <td>
+                                    <span class="text-success fw-semibold">
+                                        {{ ward.available_beds }}
+                                    </span>
+                                </td>
+
+
+                                <td>
+                                    {% if ward.active %}
+                                        <span class="badge text-bg-success">
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">
+                                            Inactive
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+
+                                <td>
+                                    {% if ward.active %}
+                                        <a
+                                            href="{% url 'wards:bed_register' ward_id=ward.pk %}"
+                                            class="btn btn-sm btn-outline-primary"
+                                            title="Register a physical bed in this ward"
+                                        >
+                                            <i class="bi bi-plus-lg me-1"></i>
+                                            Register beds
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted small">
+                                            Ward inactive
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <i class="bi bi-hospital"></i>
+
+                                        No wards have been configured.
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- Operational shortcuts -->
+
+    <div class="col-xl-4">
+
+        <section class="mc-card">
+
+            <div class="mc-card-header">
+                <h2>Operational shortcuts</h2>
+            </div>
+
+
+            <div class="mc-card-body d-grid gap-2">
+
+                <a
+                    class="btn btn-outline-primary text-start"
+                    href="{% url 'wards:admission_request_list' %}"
+                >
+                    <i class="bi bi-clipboard-check me-2"></i>
+                    Review admission requests
+                </a>
+
+
+                <a
+                    class="btn btn-outline-primary text-start"
+                    href="{% url 'wards:admission_list' %}"
+                >
+                    <i class="bi bi-person-lines-fill me-2"></i>
+                    View current inpatients
+                </a>
+
+
+                <a
+                    class="btn btn-outline-primary text-start"
+                    href="{% url 'wards:bed_list' %}"
+                >
+                    <i class="bi bi-grid-3x3-gap me-2"></i>
+                    Manage registered beds
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <section class="mc-card">
+
+            <div class="mc-card-header">
+                <h2>Active admissions</h2>
+            </div>
+
+
+            <div class="mc-card-body">
+
+                <div class="metric-value">
+                    {{ active_admissions|default:"0" }}
+                </div>
+
+                <div class="text-muted small">
+                    Patients currently admitted
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

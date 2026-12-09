@@ -1,0 +1,19 @@
+{% extends "wards/base_wards.html" %}
+{% block title %}Create Admission Request{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>New admission request</h1><p>Record a clinician's recommendation for inpatient admission.</p></div><a class="btn btn-outline-secondary" href="{% url 'wards:admission_request_list' %}">Back to requests</a></div>
+<section class="mc-card"><div class="mc-card-header"><h2>Clinical admission recommendation</h2></div><div class="mc-card-body">
+ <div class="alert alert-info"><i class="bi bi-info-circle me-1"></i>This records a request only. It does not admit the patient or reserve a bed.</div>
+ <form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="row g-3">{% for field in form %}
+   <div class="col-md-{% if field.name == 'clinical_reason' or field.name == 'special_requirements' or field.name == 'diagnosis' %}12{% else %}6{% endif %}">
+    <label class="form-label {% if field.field.required %}required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}{% if field.help_text %}<div class="help-text">{{ field.help_text }}</div>{% endif %}
+    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+   </div>
+  {% endfor %}</div>
+  <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-light" href="{% url 'wards:admission_request_list' %}">Cancel</a><button class="btn btn-primary" type="submit"><i class="bi bi-send me-1"></i>Submit request</button></div>
+ </form>
+</div></section>
+{% endblock %}

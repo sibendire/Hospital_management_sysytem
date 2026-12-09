@@ -1,0 +1,27 @@
+{% extends "wards/base_wards.html" %}
+{% block title %}Admission Request{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Admission request</h1><p>Request reference #{{ admission_request.pk }}</p></div><div class="heading-actions d-flex gap-2">
+ {% if admission_request.status == "REQUESTED" or admission_request.status == "WAITING" %}<a class="btn btn-primary" href="{% url 'wards:admission_request_review' admission_request.pk %}">Review request</a>{% endif %}
+ {% if admission_request.status == "APPROVED" or admission_request.status == "WAITING" %}<a class="btn btn-outline-primary" href="{% url 'wards:admission_request_allocate' admission_request.pk %}">Allocate bed</a>{% endif %}
+ <a class="btn btn-outline-secondary" href="{% url 'wards:admission_request_list' %}">Back</a></div></div>
+<div class="row g-3"><div class="col-lg-8">
+ <section class="mc-card"><div class="mc-card-header"><h2>Clinical recommendation</h2><span class="badge text-bg-light border text-dark">{{ admission_request.get_status_display }}</span></div><div class="mc-card-body">
+  <div class="row g-3">
+   <div class="col-md-6"><div class="detail-label">Patient</div><div class="detail-value">{{ admission_request.patient.get_full_name|default:admission_request.patient }}</div><div class="small text-muted">{{ admission_request.patient.patient_number }}</div></div>
+   <div class="col-md-6"><div class="detail-label">Recommended by</div><div class="detail-value">{{ admission_request.recommended_by.get_full_name|default:admission_request.recommended_by }}</div></div>
+   <div class="col-md-6"><div class="detail-label">Requested ward</div><div class="detail-value">{{ admission_request.requested_ward|default:"Any suitable ward" }}</div></div>
+   <div class="col-md-6"><div class="detail-label">Admission type / priority</div><div class="detail-value">{{ admission_request.get_admission_type_display }} / {{ admission_request.get_priority_display }}</div></div>
+   <div class="col-12"><div class="detail-label">Diagnosis</div><div class="detail-value">{{ admission_request.diagnosis|linebreaksbr }}</div></div>
+   <div class="col-12"><div class="detail-label">Clinical reason</div><div>{{ admission_request.clinical_reason|linebreaks }}</div></div>
+   <div class="col-12"><div class="detail-label">Special requirements</div><div>{{ admission_request.special_requirements|default:"None recorded"|linebreaks }}</div></div>
+  </div>
+ </div></section>
+ </div><div class="col-lg-4">
+ <section class="mc-card"><div class="mc-card-header"><h2>Review record</h2></div><div class="mc-card-body">
+  <div class="detail-label">Requested</div><p>{{ admission_request.requested_at|date:"d M Y, H:i" }}</p>
+  <div class="detail-label">Reviewed by</div><p>{{ admission_request.reviewed_by.get_full_name|default:admission_request.reviewed_by|default:"Not reviewed" }}</p>
+  <div class="detail-label">Reviewed at</div><p>{{ admission_request.reviewed_at|date:"d M Y, H:i"|default:"—" }}</p>
+  <div class="detail-label">Review notes</div><p>{{ admission_request.review_notes|default:"No review notes."|linebreaks }}</p>
+ </div></section></div></div>
+{% endblock %}

@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 {% load static %}
+{% block notification_module %}LABORATORY{% endblock %}
 <html lang="en">
 
 <head>
@@ -1210,7 +1211,7 @@ input:focus-visible {
 </head>
 
 
-<body>
+<body data-notification-module="LABORATORY">
 
 
 <!-- =========================================================
@@ -1400,7 +1401,7 @@ input:focus-visible {
     </div>
 
 
-    <a href="{% url 'dashboard' %}">
+    <a href="{% url 'accounts:dashboard' %}">
 
         <span class="icon">
             🏠
@@ -1413,7 +1414,7 @@ input:focus-visible {
     </a>
 
 
-    <a href="{% url 'patient_list' %}">
+    <a href="{% url 'patients:patient_list' %}">
 
         <span class="icon">
             👥
@@ -1509,8 +1510,8 @@ input:focus-visible {
         Administration
     </div>
 
-<!-- 
-    <a href="{% url 'billing_dashboard' %}">
+
+    <!-- <a href="{% url 'billing:billing_dashboard' %}">
 
         <span class="icon">
             💰
@@ -1549,7 +1550,7 @@ input:focus-visible {
     </a>
 
 
-    <a href="{% url 'logout' %}">
+    <a href="{% url 'accounts:logout' %}">
 
         <span class="icon">
             🚪

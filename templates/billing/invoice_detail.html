@@ -222,7 +222,7 @@
 
     <div class="actions">
 
-        <a href="{% url 'invoice_list' %}" class="btn btn-secondary">
+        <a href="{% url 'billing:invoice_list' %}" class="btn btn-secondary">
             ← Back to Invoices
         </a>
 
@@ -238,7 +238,7 @@
 
             {% if invoice.status != "PAID" and invoice.status != "CANCELLED" %}
                 <a
-                    href="{% url 'add_invoice_item' invoice.id %}"
+                    href="{% url 'billing:add_invoice_item' invoice.id %}"
                     class="btn btn-secondary"
                 >
                     + Add Item
@@ -247,7 +247,7 @@
 
             {% if invoice.status != "CANCELLED" and invoice.balance > 0 %}
                 <a
-                    href="{% url 'record_payment' invoice.id %}"
+                    href="{% url 'billing:record_payment' invoice.id %}"
                     class="btn btn-primary"
                 >
                     Record Payment
@@ -373,14 +373,22 @@
 
                                 {% if invoice.status != "PAID" and invoice.status != "CANCELLED" %}
 
-                                <a
-                                    href="{% url 'delete_invoice_item' item.id %}"
-                                    class="btn btn-danger"
-                                    onclick="return confirm('Remove this invoice item?');"
-                                >
-                                    Remove
-                                </a>
+                               <form
+    method="POST"
+    action="{% url 'billing:delete_invoice_item' item.id %}"
+    style="display: inline;"
+    onsubmit="return confirm('Are you sure you want to remove this invoice item?');"
+>
+    {% csrf_token %}
 
+    <button
+        type="submit"
+        class="btn btn-danger"
+    >
+        Remove
+    </button>
+
+</form>
                                 {% endif %}
 
                             </td>
@@ -467,7 +475,7 @@
                     UGX {{ payment.amount|floatformat:0 }}
                 </strong>
 
-                <a href="{% url 'receipt' payment.id %}">
+                <a href="{% url 'billing:receipt' payment.id %}">
                     Receipt
                 </a>
 

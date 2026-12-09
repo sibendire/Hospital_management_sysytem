@@ -1,0 +1,10 @@
+{% extends "wards/base_wards.html" %}
+{% block title %}Inpatient Register{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Inpatient register</h1><p>Current and historical ward admissions.</p></div><a class="btn btn-outline-primary" href="{% url 'wards:admission_request_list' %}">Admission requests</a></div>
+<section class="mc-card"><div class="mc-card-header"><h2>Admissions</h2></div><div class="table-responsive"><table class="table table-hover">
+<thead><tr><th>Patient</th><th>Ward / bed</th><th>Admission date</th><th>Status</th><th>Discharge date</th><th></th></tr></thead><tbody>
+{% for item in admissions %}<tr><td><strong>{{ item.patient.get_full_name|default:item.patient }}</strong><div class="small text-muted">{{ item.patient.patient_number }}</div></td><td>{{ item.ward.name }}<div class="small text-muted">Bed {{ item.bed.bed_number }}</div></td><td>{{ item.admission_date|date:"d M Y, H:i" }}</td><td>{% if item.status == "ADMITTED" %}<span class="badge text-bg-success">Admitted</span>{% elif item.status == "DISCHARGED" %}<span class="badge text-bg-secondary">Discharged</span>{% else %}<span class="badge text-bg-warning">{{ item.get_status_display }}</span>{% endif %}</td><td>{{ item.discharge_date|date:"d M Y, H:i"|default:"—" }}</td><td><a class="btn btn-sm btn-outline-primary" href="{% url 'wards:admission_detail' item.pk %}">Open record</a></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-person-vcard"></i>No admission records found.</div></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

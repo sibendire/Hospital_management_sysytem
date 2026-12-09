@@ -1,5 +1,5 @@
 {% load static %}
-
+{% block notification_module %}PHARMACY{% endblock %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -679,7 +679,7 @@
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     rel="stylesheet"
 >
-<body>
+<body data-notification-module="PHARMACY">
 
 
 <!-- =========================================================
@@ -808,7 +808,7 @@
     </a>
 
 
-    <a href="{% url 'dashboard' %}">
+    <a href="{% url 'accounts:dashboard' %}">
 
         <span>🏠</span>
         <span>Hospital Dashboard</span>
@@ -816,7 +816,7 @@
     </a>
 
 
-    <a href="{% url 'logout' %}"
+    <a href="{% url 'accounts:logout' %}"
        class="logout">
 
         <span>🚪</span>

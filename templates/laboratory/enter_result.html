@@ -627,12 +627,12 @@
         Main
     </div>
 
-    <a href="{% url 'dashboard' %}">
+    <a href="{% url 'laboratory:dashboard' %}">
         <span class="icon">🏠</span>
         <span>Dashboard</span>
     </a>
 
-    <a href="{% url 'patient_list' %}">
+    <a href="{% url 'patients:patient_list' %}">
         <span class="icon">👥</span>
         <span>Patients</span>
     </a>
@@ -659,12 +659,12 @@
         <span>Test Catalog</span>
     </a>
 
-    <a href="{% url 'billing_dashboard' %}">
+    <a href="{% url 'billing:billing_dashboard' %}">
         <span class="icon">💰</span>
         <span>Billing</span>
     </a>
 
-    <a href="{% url 'logout' %}">
+    <a href="{% url 'accounts:logout' %}">
         <span class="icon">🚪</span>
         <span>Logout</span>
     </a>

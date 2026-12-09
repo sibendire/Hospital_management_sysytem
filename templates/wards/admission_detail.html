@@ -1,0 +1,24 @@
+{% extends "wards/base_wards.html" %}
+{% block title %}Inpatient Record{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Inpatient record</h1><p>Admission #{{ admission.pk }} · {{ admission.patient }}</p></div><div class="heading-actions d-flex flex-wrap gap-2">
+ {% if admission.status == "ADMITTED" %}<a class="btn btn-outline-primary" href="{% url 'wards:admission_transfer' admission.pk %}">Transfer</a><a class="btn btn-outline-primary" href="{% url 'wards:nursing_note_create' admission.pk %}">Add nursing note</a><a class="btn btn-outline-primary" href="{% url 'wards:patient_observation_create' admission.pk %}">Record observations</a><a class="btn btn-primary" href="{% url 'wards:admission_discharge' admission.pk %}">Discharge</a>{% endif %}
+ <a class="btn btn-outline-secondary" href="{% url 'wards:admission_list' %}">Back</a></div></div>
+<div class="row g-3">
+ <div class="col-xl-4"><section class="mc-card"><div class="mc-card-header"><h2>Admission summary</h2></div><div class="mc-card-body">
+  <div class="detail-label">Patient</div><div class="detail-value">{{ admission.patient.get_full_name|default:admission.patient }}</div><div class="small text-muted mb-3">{{ admission.patient.patient_number }}</div>
+  <div class="detail-label">Ward / bed</div><div class="detail-value mb-3">{{ admission.ward.name }} / {{ admission.bed.bed_number }}</div>
+  <div class="detail-label">Admission date</div><div class="detail-value mb-3">{{ admission.admission_date|date:"d M Y, H:i" }}</div>
+  <div class="detail-label">Status</div><div class="mb-3"><span class="badge text-bg-light border text-dark">{{ admission.get_status_display }}</span></div>
+  <div class="detail-label">Admission reason</div><div>{{ admission.reason|default:"Not recorded"|linebreaks }}</div>
+  {% if admission.discharge_date %}<div class="detail-label">Discharge date</div><div>{{ admission.discharge_date|date:"d M Y, H:i" }}</div>{% endif %}
+ </div></section>
+ {% if discharge %}<section class="mc-card"><div class="mc-card-header"><h2>Discharge record</h2></div><div class="mc-card-body"><div class="detail-label">Type</div><p>{{ discharge.get_discharge_type_display }}</p><div class="detail-label">Clinical summary</div>{{ discharge.clinical_summary|linebreaks }}</div></section>{% endif %}
+ </div>
+ <div class="col-xl-8">
+  <section class="mc-card"><div class="mc-card-header"><h2>Patient observations</h2>{% if admission.status == "ADMITTED" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'wards:patient_observation_create' admission.pk %}">Add observation</a>{% endif %}</div><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Recorded</th><th>BP</th><th>Temp °C</th><th>Pulse</th><th>SpO₂</th><th>Recorded by</th></tr></thead><tbody>{% for obs in observations %}<tr><td>{{ obs.recorded_at|date:"d M Y H:i" }}</td><td>{{ obs.blood_pressure|default:"—" }}</td><td>{{ obs.temperature|default:"—" }}</td><td>{{ obs.pulse_rate|default:"—" }}</td><td>{{ obs.oxygen_saturation|default:"—" }}</td><td>{{ obs.recorded_by }}</td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No observations recorded.</td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="mc-card"><div class="mc-card-header"><h2>Nursing notes</h2>{% if admission.status == "ADMITTED" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'wards:nursing_note_create' admission.pk %}">Add note</a>{% endif %}</div><div class="mc-card-body">{% for note in nursing_notes %}<div class="border-bottom pb-3 mb-3"><div class="d-flex justify-content-between flex-wrap"><strong>{{ note.title|default:note.get_note_type_display }}</strong><small class="text-muted">{{ note.recorded_at|date:"d M Y, H:i" }} · {{ note.recorded_by }}</small></div><div class="small text-muted mb-2">{{ note.get_note_type_display }}</div>{{ note.content|linebreaks }}</div>{% empty %}<div class="empty-state">No nursing notes recorded.</div>{% endfor %}</div></section>
+  <section class="mc-card"><div class="mc-card-header"><h2>Ward transfers</h2></div><div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>From</th><th>To</th><th>Reason</th><th>Recorded by</th></tr></thead><tbody>{% for transfer in transfers %}<tr><td>{{ transfer.transferred_at|date:"d M Y H:i" }}</td><td>{{ transfer.from_ward }} / {{ transfer.from_bed }}</td><td>{{ transfer.to_ward }} / {{ transfer.to_bed }}</td><td>{{ transfer.transfer_reason }}</td><td>{{ transfer.transferred_by }}</td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-3">No transfers recorded.</td></tr>{% endfor %}</tbody></table></div></section>
+ </div>
+</div>
+{% endblock %}

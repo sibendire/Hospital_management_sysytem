@@ -14,7 +14,9 @@ from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
+# Django OAuth Toolkit
+# Use the built-in OAuth Application model.
+OAUTH2_PROVIDER_APPLICATION_MODEL = "oauth2_provider.Application"
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
@@ -27,7 +29,11 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+TIME_ZONE = "Africa/Kampala"
 
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "dashboard"
+LOGOUT_REDIRECT_URL = "home"
 # Application definition
 
 INSTALLED_APPS = [
@@ -51,6 +57,12 @@ INSTALLED_APPS = [
     'consultations',
     'channels',
     'notifications',
+    
+    "rest_framework",
+    "oauth2_provider",
+    "drf_spectacular",
+    "api",
+
 ]
 
 MIDDLEWARE = [

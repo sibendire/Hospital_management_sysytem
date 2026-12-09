@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block notification_module %}BILLING{% endblock %}
 
 {% block title %}Billing Dashboard{% endblock %}
 
@@ -305,11 +306,11 @@
         </div>
 
         <div class="header-actions">
-            <a href="{% url 'create_invoice' %}" class="btn btn-primary">
+            <a href="{% url 'billing:create_invoice' %}" class="btn btn-primary">
                 + New Invoice
             </a>
 
-            <a href="{% url 'payment_list' %}" class="btn btn-secondary">
+            <a href="{% url 'billing:payment_list' %}" class="btn btn-secondary">
                 Payments
             </a>
         </div>
@@ -355,22 +356,22 @@
 
     <div class="quick-actions">
 
-        <a href="{% url 'create_invoice' %}" class="quick-action">
+        <a href="{% url 'billing:create_invoice' %}" class="quick-action">
             <strong>Create Invoice</strong>
             <span>Create a new patient invoice.</span>
         </a>
 
-        <a href="{% url 'invoice_list' %}" class="quick-action">
+        <a href="{% url 'billing:invoice_list' %}" class="quick-action">
             <strong>View Invoices</strong>
             <span>Search and manage invoices.</span>
         </a>
 
-        <a href="{% url 'payment_list' %}" class="quick-action">
+        <a href="{% url 'billing:payment_list' %}" class="quick-action">
             <strong>Payment History</strong>
             <span>Review recorded payments and receipts.</span>
         </a>
 
-        <a href="{% url 'billing_reports' %}" class="quick-action">
+        <a href="{% url 'billing:billing_reports' %}" class="quick-action">
             <strong>Billing Reports</strong>
             <span>Review revenue and payment methods.</span>
         </a>
@@ -383,7 +384,7 @@
 
             <div class="panel-header">
                 <h2>Recent Payments</h2>
-                <a href="{% url 'payment_list' %}">View all</a>
+                <a href="{% url 'billing:payment_list' %}">View all</a>
             </div>
 
             {% if recent_payments %}
@@ -439,7 +440,7 @@
 
             <div class="panel-header">
                 <h2>Recent Invoices</h2>
-                <a href="{% url 'invoice_list' %}">View all</a>
+                <a href="{% url 'billing:invoice_list' %}">View all</a>
             </div>
 
             {% if recent_invoices %}
@@ -462,7 +463,7 @@
                     <tr>
 
                         <td>
-                            <a href="{% url 'invoice_detail' invoice.id %}">
+                            <a href="{% url 'billing:invoice_detail' invoice.id %}">
                                 {{ invoice.invoice_number }}
                             </a>
                         </td>

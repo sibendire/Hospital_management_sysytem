@@ -1,0 +1,374 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.department-page {
+    padding: 24px;
+    color: #161616;
+}
+
+.department-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.department-header h2 {
+    margin: 0 0 6px;
+    font-size: 25px;
+    font-weight: 650;
+}
+
+.department-header p {
+    color: #6f6f6f;
+    margin: 0;
+}
+
+.department-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #0f62fe;
+    color: white;
+    padding: 11px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    border: 0;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.department-button:hover {
+    background: #0043ce;
+    color: white;
+}
+
+.department-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.department-stat {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.department-stat span {
+    display: block;
+    color: #6f6f6f;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.department-stat strong {
+    font-size: 27px;
+}
+
+.department-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.department-toolbar form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.department-toolbar input,
+.department-toolbar select {
+    border: 1px solid #c6c6c6;
+    border-radius: 5px;
+    padding: 10px 12px;
+    background: white;
+    min-width: 180px;
+}
+
+.department-table-wrapper {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.department-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.department-table th,
+.department-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e0e0e0;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.department-table th {
+    background: #f4f4f4;
+    color: #525252;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.department-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.department-name {
+    color: #161616;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.department-name:hover {
+    color: #0f62fe;
+}
+
+.department-code {
+    font-family: monospace;
+    background: #f4f4f4;
+    padding: 4px 7px;
+    border-radius: 4px;
+}
+
+.department-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.department-status.active {
+    background: #defbe6;
+    color: #0e6027;
+}
+
+.department-status.inactive {
+    background: #fff1f1;
+    color: #a2191f;
+}
+
+.department-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.department-actions a {
+    color: #0f62fe;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.department-empty {
+    text-align: center;
+    padding: 45px 20px;
+    color: #6f6f6f;
+}
+
+@media(max-width: 700px) {
+    .department-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .department-page {
+        padding: 14px;
+    }
+}
+</style>
+
+<div class="department-page">
+
+    <div class="department-header">
+        <div>
+            <h2>Department Management</h2>
+            <p>Register and manage hospital departments.</p>
+        </div>
+
+        <a href="{% url 'accounts:department_create' %}"
+           class="department-button">
+            <i class="bi bi-plus-lg"></i>
+            Register Department
+        </a>
+    </div>
+
+    <div class="department-stats">
+
+        <div class="department-stat">
+            <span>Total Departments</span>
+            <strong>{{ total_departments }}</strong>
+        </div>
+
+        <div class="department-stat">
+            <span>Active Departments</span>
+            <strong>{{ active_departments }}</strong>
+        </div>
+
+        <div class="department-stat">
+            <span>Inactive Departments</span>
+            <strong>{{ inactive_departments }}</strong>
+        </div>
+
+    </div>
+
+    <div class="department-toolbar">
+
+        <form method="GET">
+
+            <input
+                type="search"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search department..."
+            >
+
+            <select name="status">
+                <option value="all"
+                    {% if status_filter == "all" %}selected{% endif %}>
+                    All departments
+                </option>
+
+                <option value="active"
+                    {% if status_filter == "active" %}selected{% endif %}>
+                    Active
+                </option>
+
+                <option value="inactive"
+                    {% if status_filter == "inactive" %}selected{% endif %}>
+                    Inactive
+                </option>
+            </select>
+
+            <button type="submit" class="department-button">
+                <i class="bi bi-search"></i>
+                Search
+            </button>
+
+            <a href="{% url 'accounts:department_list' %}"
+               class="department-button"
+               style="background:#e0e0e0;color:#161616;">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <div class="department-table-wrapper">
+
+        <table class="department-table">
+
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Code</th>
+                    <th>Description</th>
+                    <th>Active Staff</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for department in departments %}
+
+                    <tr>
+
+                        <td>
+                            <a
+                                href="{% url 'accounts:department_detail' department.id %}"
+                                class="department-name">
+                                {{ department.name }}
+                            </a>
+                        </td>
+
+                        <td>
+                            <span class="department-code">
+                                {{ department.code }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ department.description|default:"—"|truncatechars:65 }}
+                        </td>
+
+                        <td>
+                            {{ department.active_staff_count }}
+                        </td>
+
+                        <td>
+                            {% if department.is_active %}
+                                <span class="department-status active">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="department-status inactive">
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="department-actions">
+
+                                <a href="{% url 'accounts:department_detail' department.id %}">
+                                    View
+                                </a>
+
+                                <a href="{% url 'accounts:department_update' department.id %}">
+                                    Edit
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6">
+                            <div class="department-empty">
+                                <i class="bi bi-building"
+                                   style="font-size:32px;"></i>
+
+                                <p>No departments found.</p>
+
+                                <a href="{% url 'accounts:department_create' %}">
+                                    Register the first department
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
