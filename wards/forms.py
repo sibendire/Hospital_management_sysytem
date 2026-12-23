@@ -7,13 +7,13 @@ from patients.models import Patient
 from .models import (
     AdmissionRequest,
     Bed,
+    BedAllocation,
     Discharge,
     NursingNote,
     PatientObservation,
     Ward,
     WardTransfer,
 )
-
 
 User = get_user_model()
 

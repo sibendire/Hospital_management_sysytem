@@ -42,11 +42,13 @@ class Patient(models.Model):
     national_id = models.CharField(
         max_length=20,
         blank=True,
+        unique=True,
         null=True
     )
 
     phone = models.CharField(
         max_length=15,
+        unique=True,
         validators=[
             RegexValidator(
                 regex=r'^\+?\d{9,15}$',
@@ -57,7 +59,8 @@ class Patient(models.Model):
 
     email = models.EmailField(
         blank=True,
-        null=True
+        null=True,
+       unique=True
     )
 
     address = models.TextField()

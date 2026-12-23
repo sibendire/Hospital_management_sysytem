@@ -129,7 +129,7 @@
                         <td>
                             <a
                                 class="link"
-                                href="{% url 'invoice_detail' payment.invoice.id %}"
+                                href="{% url 'billing:invoice_detail' payment.invoice.id %}"
                             >
                                 {{ payment.invoice.invoice_number }}
                             </a>
@@ -171,7 +171,7 @@
                         <td>
 
                             <a
-                                href="{% url 'receipt' payment.id %}"
+                                href="{% url 'billing:receipt' payment.id %}"
                                 class="link"
                             >
                                 Receipt
